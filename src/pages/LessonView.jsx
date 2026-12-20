@@ -35,9 +35,10 @@ export default function LessonView() {
 
   const isCompleted = completedLessons.includes(lesson.id);
 
-  const handlePass = () => {
-    completeLesson(lesson.id, lang.slug, lesson.xp, code);
+  const handlePass = (submittedCode) => {
+    completeLesson(lesson.id, lang.slug, lesson.xp, submittedCode || code);
   };
+  
 
   return (
     <main className="container" style={{ padding: '24px 18px 48px' }}>
