@@ -1,0 +1,98 @@
+const PISTON_ENDPOINT = 'https://emkc.org/api/v2/piston/execute';
+
+const LANGUAGE_MAP = {
+  python: { language: 'python', version: '3.10.0', fileName: 'main.py' },
+  c: { language: 'c', version: '10.2.0', fileName: 'main.c' },
+  cpp: { language: 'c++', version: '10.2.0', fileName: 'main.cpp' },
+  java: { language: 'java', version: '15.0.2', fileName: 'Main.java' }
+};
+
+export function isWebLanguage(slug) {
+  return slug === 'html' || slug === 'css' || slug === 'javascript';
+}
+
+export function buildWebPreviewDoc(slug, code) {
+  if (slug === 'javascript') {
+    const escaped = code.replace(/<\/script>/g, '<\\/script>');
+    return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  body { margin: 0; padding: 12px; font-family: ui-monospace, monospace; background: #080c14; color: #e2e8f0; font-size: 13px; }
+  .err { color: #f87171; }
+  .line { padding: 2px 0; border-bottom: 1px solid rgba(148,163,184,0.12); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+  const out = document.getElementById('out');
+  const write = (cls, args) => {
+    const div = document.createElement('div');
+    div.className = 'line ' + (cls || '');
+    div.textContent = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+    out.appendChild(div);
+    parent.postMessage({ type: 'codecraft-log', text: div.textContent, isError: cls === 'err' }, '*');
+  };
+  console.log = (...a) => write('', a);
+  console.error = (...a) => write('err', a);
+  console.warn = (...a) => write('', a);
+  try {
+    ${escaped}
+  } catch (e) {
+    write('err', [e.toString()]);
+  }
+</script>
+</body>
+</html>`;
+  }
+
+  return `<!doctype html>
+<html>
+<head><meta charset="utf-8" /><style>body{font-family:system-ui,sans-serif;padding:14px;color:#0f172a;background:#fff;margin:0;}</style></head>
+<body>${code}</body>
+</html>`;
+}
+
+export async function executeCodeRemote(slug, code, stdin = '') {
+  const cfg = LANGUAGE_MAP[slug];
+  if (!cfg) {
+    return { ok: false, stdout: '', stderr: `Unsupported language: ${slug}` };
+  }
+
+  try {
+    const res = await fetch(PISTON_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        language: cfg.language,
+        version: cfg.version,
+        files: [{ name: cfg.fileName, content: code }],
+        stdin
+      })
+    });
+
+    if (!res.ok) {
+      throw new Error(`Runner returned HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const run = data.run || {};
+    const compile = data.compile || {};
+    const stdout = run.stdout || '';
+    const stderr = (compile.stderr || '') + (run.stderr || '');
+
+    return {
+      ok: !stderr && (run.code === 0 || run.code === undefined),
+      stdout: stdout.trimEnd(),
+      stderr: stderr.trimEnd()
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      stdout: '',
+      stderr: `Execution error: ${err.message}. Check your internet connection and try again.`
+    };
+  }
+}
