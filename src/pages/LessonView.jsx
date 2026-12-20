@@ -40,7 +40,7 @@ export default function LessonView() {
   };
 
   return (
-    <main className="container" style={{ padding: '18px 12px 48px' }}>
+    <main className="container" style={{ padding: '18px 12px 98px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
         <Link to={`/courses/${lang.slug}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
           <ArrowLeft size={16} /> {lang.name}
