@@ -1,10 +1,11 @@
-const PISTON_ENDPOINT = 'https://emkc.org/api/v2/piston/execute';
+const EXECUTE_ENDPOINT = 'https://api.onlinecompiler.io/api/v2/piston/execute';
+const COMPILER_API_KEY = import.meta.env.VITE_COMPILER_API_KEY;
 
 const LANGUAGE_MAP = {
-  python: { language: 'python', version: '3.10.0', fileName: 'main.py' },
-  c: { language: 'c', version: '10.2.0', fileName: 'main.c' },
-  cpp: { language: 'c++', version: '10.2.0', fileName: 'main.cpp' },
-  java: { language: 'java', version: '15.0.2', fileName: 'Main.java' }
+  python: { language: 'python', version: '*', fileName: 'main.py' },
+  c: { language: 'c', version: '*', fileName: 'main.c' },
+  cpp: { language: 'c++', version: '*', fileName: 'main.cpp' },
+  java: { language: 'java', version: '*', fileName: 'Main.java' }
 };
 
 export function isWebLanguage(slug) {
@@ -61,10 +62,21 @@ export async function executeCodeRemote(slug, code, stdin = '') {
     return { ok: false, stdout: '', stderr: `Unsupported language: ${slug}` };
   }
 
+  if (!COMPILER_API_KEY) {
+    return {
+      ok: false,
+      stdout: '',
+      stderr: 'Missing VITE_COMPILER_API_KEY in Netlify Environment variables.'
+    };
+  }
+
   try {
-    const res = await fetch(PISTON_ENDPOINT, {
+    const res = await fetch(EXECUTE_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: COMPILER_API_KEY
+      },
       body: JSON.stringify({
         language: cfg.language,
         version: cfg.version,
@@ -74,7 +86,8 @@ export async function executeCodeRemote(slug, code, stdin = '') {
     });
 
     if (!res.ok) {
-      throw new Error(`Runner returned HTTP ${res.status}`);
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errText}`);
     }
 
     const data = await res.json();
@@ -92,7 +105,7 @@ export async function executeCodeRemote(slug, code, stdin = '') {
     return {
       ok: false,
       stdout: '',
-      stderr: `Execution error: ${err.message}. Check your internet connection and try again.`
+      stderr: `Execution error: ${err.message}`
     };
   }
 }
