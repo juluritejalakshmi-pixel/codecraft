@@ -1,5 +1,4 @@
-const EXECUTE_ENDPOINT = 'https://api.onlinecompiler.io/api/v2/piston/execute';
-const COMPILER_API_KEY = import.meta.env.VITE_COMPILER_API_KEY;
+const EXECUTE_ENDPOINT = '/.netlify/functions/run';
 
 const LANGUAGE_MAP = {
   python: { language: 'python', version: '*', fileName: 'main.py' },
@@ -62,21 +61,10 @@ export async function executeCodeRemote(slug, code, stdin = '') {
     return { ok: false, stdout: '', stderr: `Unsupported language: ${slug}` };
   }
 
-  if (!COMPILER_API_KEY) {
-    return {
-      ok: false,
-      stdout: '',
-      stderr: 'Missing VITE_COMPILER_API_KEY in Netlify Environment variables.'
-    };
-  }
-
   try {
     const res = await fetch(EXECUTE_ENDPOINT, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: COMPILER_API_KEY
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         language: cfg.language,
         version: cfg.version,
