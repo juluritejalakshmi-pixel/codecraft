@@ -38,17 +38,16 @@ export default function LessonView() {
   const handlePass = (submittedCode) => {
     completeLesson(lesson.id, lang.slug, lesson.xp, submittedCode || code);
   };
-  
 
   return (
-    <main className="container" style={{ padding: '24px 18px 48px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
+    <main className="container" style={{ padding: '18px 12px 48px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
         <Link to={`/courses/${lang.slug}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-          <ArrowLeft size={16} /> {lang.name} Lessons
+          <ArrowLeft size={16} /> {lang.name}
         </Link>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <span className="badge badge-amber"><Zap size={12} /> {lesson.xp} XP</span>
-          {isCompleted && <span className="badge badge-green"><CheckCircle2 size={12} /> Completed</span>}
+          {isCompleted && <span className="badge badge-green"><CheckCircle2 size={12} /> Done</span>}
         </div>
       </div>
 
@@ -72,20 +71,56 @@ export default function LessonView() {
       <div className="lesson-split">
         <div className={mobileTab !== 'learn' ? 'hide-mobile-panel' : ''}>
           <div className="card">
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 4 }}>{lesson.chapter}</div>
-            <h1 style={{ fontSize: '1.5rem', marginBottom: 12 }}>{lesson.title}</h1>
-            <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>{lesson.content}</p>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 4 }}>{lesson.chapter}</div>
+            <h1 style={{ fontSize: '1.4rem', marginBottom: 10 }}>{lesson.title}</h1>
+            <p style={{ color: 'var(--text-secondary)', lineHeight: 1.65, fontSize: '0.94rem' }}>{lesson.content}</p>
+
+            {lesson.exampleCode && (
+              <div style={{ marginTop: 16 }}>
+                <h3 style={{ fontSize: '1rem', marginBottom: 8 }}>Example Program</h3>
+                <pre style={{
+                  background: '#080c14',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius-sm)',
+                  padding: 12,
+                  overflowX: 'auto',
+                  fontSize: '0.82rem',
+                  fontFamily: 'JetBrains Mono, monospace',
+                  color: '#e2e8f0',
+                  lineHeight: 1.55
+                }}>
+                  {lesson.exampleCode}
+                </pre>
+              </div>
+            )}
+
+            {lesson.lineByLine && lesson.lineByLine.length > 0 && (
+              <div style={{ marginTop: 16 }}>
+                <h3 style={{ fontSize: '1rem', marginBottom: 6 }}>Line-by-Line Explanation</h3>
+                <div className="line-breakdown">
+                  {lesson.lineByLine.map((item, idx) => (
+                    <div key={idx} className="line-item">
+                      <div className="line-code">
+                        Line {idx + 1}: {item.code}
+                      </div>
+                      <div className="line-explain">{item.explanation}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <QuizWidget
             key={lesson.id}
             quiz={lesson.quiz}
+            editorCode={code}
             alreadyCompleted={isCompleted}
             onPass={handlePass}
           />
 
           {nextLesson && (
-            <div style={{ marginTop: 18, display: 'flex', justifyContent: 'flex-end' }}>
+            <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}>
               <Link to={`/courses/${lang.slug}/${nextLesson.id}`} className="btn btn-primary btn-sm">
                 Next: {nextLesson.title} <ArrowRight size={15} />
               </Link>
