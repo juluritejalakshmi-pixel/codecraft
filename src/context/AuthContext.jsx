@@ -1,239 +1,149 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { ACHIEVEMENTS } from '../data/achievements';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut
+} from 'firebase/auth';
+import { doc, getDoc, setDoc, collection, getDocs } from 'firebase/firestore';
+import { auth, db, isFirebaseConfigured } from '../lib/firebase';
 
 const AuthContext = createContext(null);
-const LOCAL_KEY = 'codecraft_local_state_v1';
-
-const defaultLocalState = {
-  user: null,
-  xp: 0,
-  streak: 1,
-  lastActive: new Date().toISOString().slice(0, 10),
-  completedLessons: [],
-  completedChallenges: [],
-  unlockedAchievements: [],
-  history: []
-};
-
-const calcLevel = (xp) => Math.floor(xp / 200) + 1;
 
 export function AuthProvider({ children }) {
-  const [state, setState] = useState(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_KEY);
-      return saved ? { ...defaultLocalState, ...JSON.parse(saved) } : defaultLocalState;
-    } catch {
-      return defaultLocalState;
-    }
-  });
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [xp, setXp] = useState(0);
+  const [streak, setStreak] = useState(1);
+  const [completedLessons, setCompletedLessons] = useState([]);
 
-  const saveLocal = (next) => {
-    setState(next);
-    try {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
-    } catch {}
+  const loadUserData = async (currentUser) => {
+    if (!currentUser || !db) {
+      setXp(0);
+      setStreak(1);
+      setCompletedLessons([]);
+      return;
+    }
+
+    const profileRef = doc(db, 'users', currentUser.uid);
+    const snap = await getDoc(profileRef);
+
+    if (snap.exists()) {
+      const data = snap.data();
+      setXp(data.xp || 0);
+      setStreak(data.streak || 1);
+    } else {
+      await setDoc(profileRef, {
+        email: currentUser.email,
+        xp: 0,
+        streak: 1,
+        lastActive: new Date().toISOString().slice(0, 10)
+      });
+    }
+
+    const progressSnap = await getDocs(
+      collection(db, 'users', currentUser.uid, 'progress')
+    );
+    setCompletedLessons(progressSnap.docs.map((d) => d.id));
   };
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) {
+    if (!isFirebaseConfigured || !auth) {
       setLoading(false);
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (data?.session?.user) {
-        loadSupabaseUser(data.session.user);
-      } else {
-        setLoading(false);
-      }
+    const unsub = onAuthStateChanged(auth, (u) => {
+      setUser(u);
+      loadUserData(u).finally(() => setLoading(false));
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        loadSupabaseUser(session.user);
-      } else {
-        setState((prev) => ({ ...prev, user: null }));
-        setLoading(false);
-      }
-    });
-
-    return () => listener.subscription.unsubscribe();
+    return () => unsub();
   }, []);
 
-  const loadSupabaseUser = async (supaUser) => {
+  const signUp = async (email, password) => {
+    if (!auth) return { error: { message: 'Firebase not configured.' } };
     try {
-      const [{ data: profile }, { data: lessons }, { data: challenges }, { data: achs }] = await Promise.all([
-        supabase.from('profiles').select('*').eq('id', supaUser.id).single(),
-        supabase.from('user_progress').select('lesson_id, course_slug, xp_earned, completed_at').eq('user_id', supaUser.id),
-        supabase.from('user_challenges').select('challenge_id, xp_earned, completed_at').eq('user_id', supaUser.id),
-        supabase.from('user_achievements').select('achievement_id').eq('user_id', supaUser.id)
-      ]);
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      return { data: cred, error: null };
+    } catch (err) {
+      return { data: null, error: { message: err.message } };
+    }
+  };
 
-      setState({
-        user: {
-          id: supaUser.id,
-          email: supaUser.email,
-          username: profile?.username || supaUser.email.split('@')[0]
+  const signIn = async (email, password) => {
+    if (!auth) return { error: { message: 'Firebase not configured.' } };
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      return { data: cred, error: null };
+    } catch (err) {
+      return { data: null, error: { message: err.message } };
+    }
+  };
+
+  const signOut = async () => {
+    if (!auth) return;
+    await firebaseSignOut(auth);
+    setUser(null);
+    setXp(0);
+    setStreak(1);
+    setCompletedLessons([]);
+  };
+
+  const completeLesson = async (lessonId, language, earnedXp, submittedCode = '') => {
+    const alreadyDone = completedLessons.includes(lessonId);
+    const nextCompleted = alreadyDone ? completedLessons : [...completedLessons, lessonId];
+    const nextXp = alreadyDone ? xp : xp + earnedXp;
+
+    setCompletedLessons(nextCompleted);
+    setXp(nextXp);
+
+    if (!user || !db) return;
+
+    await setDoc(
+      doc(db, 'users', user.uid, 'progress', lessonId),
+      {
+        language,
+        submittedCode,
+        xpEarned: earnedXp,
+        completedAt: new Date().toISOString()
+      },
+      { merge: true }
+    );
+
+    if (!alreadyDone) {
+      await setDoc(
+        doc(db, 'users', user.uid),
+        {
+          email: user.email,
+          xp: nextXp,
+          streak,
+          lastActive: new Date().toISOString().slice(0, 10)
         },
-        xp: profile?.xp || 0,
-        streak: profile?.current_streak || 1,
-        lastActive: profile?.last_active_date || new Date().toISOString().slice(0, 10),
-        completedLessons: (lessons || []).map((l) => l.lesson_id),
-        completedChallenges: (challenges || []).map((c) => c.challenge_id),
-        unlockedAchievements: (achs || []).map((a) => a.achievement_id),
-        history: [
-          ...(lessons || []).map((l) => ({ type: 'lesson', id: l.lesson_id, xp: l.xp_earned, date: l.completed_at })),
-          ...(challenges || []).map((c) => ({ type: 'challenge', id: c.challenge_id, xp: c.xp_earned, date: c.completed_at }))
-        ].sort((a, b) => new Date(b.date) - new Date(a.date))
-      });
-    } catch {
-      setState((prev) => ({
-        ...prev,
-        user: { id: supaUser.id, email: supaUser.email, username: supaUser.email.split('@')[0] }
-      }));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const register = async (username, email, password) => {
-    if (isSupabaseConfigured && supabase) {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { username } }
-      });
-      if (error) return { error: error.message };
-      return { ok: true };
-    }
-    const next = {
-      ...state,
-      user: { id: 'local-' + Date.now(), email, username: username || email.split('@')[0] }
-    };
-    saveLocal(next);
-    return { ok: true };
-  };
-
-  const login = async (email, password) => {
-    if (isSupabaseConfigured && supabase) {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) return { error: error.message };
-      return { ok: true };
-    }
-    const next = {
-      ...state,
-      user: { id: 'local-user', email, username: state.user?.username || email.split('@')[0] }
-    };
-    saveLocal(next);
-    return { ok: true };
-  };
-
-  const logout = async () => {
-    if (isSupabaseConfigured && supabase) {
-      await supabase.auth.signOut();
-    }
-    saveLocal({ ...state, user: null });
-  };
-
-  const checkAchievements = async (nextState) => {
-    const newUnlocked = [];
-    for (const ach of ACHIEVEMENTS) {
-      if (!nextState.unlockedAchievements.includes(ach.id) && ach.check(nextState)) {
-        newUnlocked.push(ach.id);
-      }
-    }
-    if (newUnlocked.length === 0) return nextState;
-
-    const merged = {
-      ...nextState,
-      unlockedAchievements: [...nextState.unlockedAchievements, ...newUnlocked]
-    };
-
-    if (isSupabaseConfigured && supabase && state.user) {
-      await supabase.from('user_achievements').upsert(
-        newUnlocked.map((id) => ({ user_id: state.user.id, achievement_id: id }))
+        { merge: true }
       );
     }
-    return merged;
-  };
-
-  const completeLesson = async (lessonId, courseSlug, xpReward, submittedCode) => {
-    if (state.completedLessons.includes(lessonId)) return;
-    const newXp = state.xp + xpReward;
-    const nowIso = new Date().toISOString();
-    let next = {
-      ...state,
-      xp: newXp,
-      completedLessons: [...state.completedLessons, lessonId],
-      history: [{ type: 'lesson', id: lessonId, xp: xpReward, date: nowIso }, ...state.history]
-    };
-
-    if (isSupabaseConfigured && supabase && state.user) {
-      await supabase.from('user_progress').upsert({
-        user_id: state.user.id,
-        lesson_id: lessonId,
-        course_slug: courseSlug,
-        submitted_code: submittedCode,
-        quiz_passed: true,
-        xp_earned: xpReward
-      });
-      await supabase.from('profiles').update({
-        xp: newXp,
-        level: calcLevel(newXp),
-        last_active_date: nowIso.slice(0, 10)
-      }).eq('id', state.user.id);
-    }
-
-    next = await checkAchievements(next);
-    saveLocal(next);
-  };
-
-  const completeChallenge = async (challengeId, xpReward, submittedCode) => {
-    if (state.completedChallenges.includes(challengeId)) return;
-    const newXp = state.xp + xpReward;
-    const nowIso = new Date().toISOString();
-    let next = {
-      ...state,
-      xp: newXp,
-      completedChallenges: [...state.completedChallenges, challengeId],
-      history: [{ type: 'challenge', id: challengeId, xp: xpReward, date: nowIso }, ...state.history]
-    };
-
-    if (isSupabaseConfigured && supabase && state.user) {
-      await supabase.from('user_challenges').upsert({
-        user_id: state.user.id,
-        challenge_id: challengeId,
-        submitted_code: submittedCode,
-        xp_earned: xpReward
-      });
-      await supabase.from('profiles').update({
-        xp: newXp,
-        level: calcLevel(newXp),
-        last_active_date: nowIso.slice(0, 10)
-      }).eq('id', state.user.id);
-    }
-
-    next = await checkAchievements(next);
-    saveLocal(next);
   };
 
   return (
-    <AuthContext.Provider value={{
-      ...state,
-      level: calcLevel(state.xp),
-      loading,
-      isSupabaseConfigured,
-      register,
-      login,
-      logout,
-      completeLesson,
-      completeChallenge
-    }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        xp,
+        streak,
+        completedLessons,
+        signUp,
+        signIn,
+        signOut,
+        completeLesson
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
 
-export const useAuth = () => useContext(AuthContext);
+export function useAuth() {
+  return useContext(AuthContext);
+}
