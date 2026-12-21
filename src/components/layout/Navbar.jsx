@@ -5,11 +5,14 @@ import { useAuth } from '../../context/AuthContext';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const { user, xp, streak, logout } = useAuth();
+  const { user, xp = 0, streak = 0, logout, signOut } = useAuth() || {};
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    await logout();
+    const fn = logout || signOut;
+    if (fn) {
+      await fn();
+    }
     setOpen(false);
     navigate('/');
   };
@@ -41,9 +44,11 @@ export default function Navbar() {
           CodeCraft
         </Link>
 
-        <nav className="desktop-only" style={{ display: 'flex', alignItems: 'center', gap: 20, color: 'var(--text-secondary)', fontSize: '0.94rem' }}>
+        <nav className="desktop-only" style={{ display: 'flex', alignItems: 'center', gap: 18, color: 'var(--text-secondary)', fontSize: '0.94rem' }}>
           <Link to="/courses">Courses</Link>
           <Link to="/challenges">Challenges</Link>
+          <Link to="/playground">Playground</Link>
+          <Link to="/leaderboard">Leaderboard</Link>
           <Link to="/dashboard">Dashboard</Link>
           {user ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -82,6 +87,8 @@ export default function Navbar() {
         }}>
           <Link to="/courses" onClick={() => setOpen(false)}>Courses</Link>
           <Link to="/challenges" onClick={() => setOpen(false)}>Challenges</Link>
+          <Link to="/playground" onClick={() => setOpen(false)}>Playground</Link>
+          <Link to="/leaderboard" onClick={() => setOpen(false)}>Leaderboard</Link>
           <Link to="/dashboard" onClick={() => setOpen(false)}>Dashboard</Link>
           {user ? (
             <>
