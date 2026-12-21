@@ -6,6 +6,7 @@ export const cppLessons = [
     xp: 60,
     content: "C++ uses <iostream> and cout << for clean output without format specifiers.",
     exampleCode: "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string name = \"CodeCraft\";\n    int level = 1;\n    cout << name << \" Level \" << level << endl;\n    return 0;\n}",
+    exampleOutput: "CodeCraft Level 1",
     lineByLine: [
       { code: "#include <iostream>", explanation: "Adds cout for console output." },
       { code: "#include <string>", explanation: "Allows using the string type." },
@@ -27,6 +28,7 @@ export const cppLessons = [
     xp: 70,
     content: "Combine if/else with for loops to process sequences of numbers.",
     exampleCode: "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        if (i % 2 == 0) cout << i << \" even\" << endl;\n    }\n    return 0;\n}",
+    exampleOutput: "2 even\n4 even",
     lineByLine: [
       { code: "for (int i = 1; i <= 5; i++) {", explanation: "Loops i from 1 to 5." },
       { code: "if (i % 2 == 0)", explanation: "True when i is divisible by 2." },
@@ -47,6 +49,7 @@ export const cppLessons = [
     xp: 80,
     content: "Adding & to a parameter lets a function modify the original variable instead of a copy.",
     exampleCode: "#include <iostream>\nusing namespace std;\n\nvoid addBonus(int &xp) {\n    xp += 50;\n}\n\nint main() {\n    int score = 100;\n    addBonus(score);\n    cout << score << endl;\n    return 0;\n}",
+    exampleOutput: "150",
     lineByLine: [
       { code: "void addBonus(int &xp) {", explanation: "& passes xp by reference so changes affect the caller." },
       { code: "xp += 50;", explanation: "Adds 50 directly to the original variable." },
@@ -67,6 +70,7 @@ export const cppLessons = [
     xp: 85,
     content: "std::vector is a resizable array from the C++ Standard Template Library (STL).",
     exampleCode: "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> nums = {10, 20};\n    nums.push_back(30);\n    for (int n : nums) cout << n << \" \";\n    return 0;\n}",
+    exampleOutput: "10 20 30 ",
     lineByLine: [
       { code: "#include <vector>", explanation: "Imports the vector container." },
       { code: "nums.push_back(30);", explanation: "Appends 30 to the end of the vector." },
@@ -87,6 +91,7 @@ export const cppLessons = [
     xp: 90,
     content: "C++ classes encapsulate private data and expose public methods and constructors.",
     exampleCode: "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Car {\npublic:\n    string brand;\n    Car(string b) : brand(b) {}\n    void honk() { cout << brand << \": Beep!\" << endl; }\n};\n\nint main() {\n    Car c(\"Toyota\");\n    c.honk();\n    return 0;\n}",
+    exampleOutput: "Toyota: Beep!",
     lineByLine: [
       { code: "class Car { public:", explanation: "Defines Car with public members accessible from outside." },
       { code: "Car(string b) : brand(b) {}", explanation: "Constructor initializing brand." },
