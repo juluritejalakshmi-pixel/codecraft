@@ -4,51 +4,9 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Code2, Lock, Play, Terminal, Zap }
 import { getLanguageBySlug } from '../data/languages';
 import { COURSE_LESSONS } from '../data/courses';
 import { useAuth } from '../context/AuthContext';
+import { buildWebPreviewDoc, executeCodeRemote, isWebLanguage } from '../lib/codeRunner';
 import CodePlayground from '../components/editor/CodePlayground';
 import QuizWidget from '../components/learning/QuizWidget';
-
-function runBrowserCode(source, languageSlug) {
-  const slug = (languageSlug || '').toLowerCase();
-
-  if (slug === 'html' || slug === 'css' || slug === 'web') {
-    return { type: 'html', content: source };
-  }
-
-  if (slug === 'javascript' || slug === 'js') {
-    const logs = [];
-    const customConsole = {
-      log: (...args) =>
-        logs.push(
-          args
-            .map((arg) => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)))
-            .join(' ')
-        ),
-      error: (...args) => logs.push('Error: ' + args.map(String).join(' ')),
-      warn: (...args) => logs.push('Warning: ' + args.map(String).join(' ')),
-    };
-
-    try {
-      const fn = new Function('console', source);
-      const result = fn(customConsole);
-      if (logs.length === 0 && result !== undefined) {
-        logs.push(String(result));
-      }
-      return {
-        type: 'text',
-        content: logs.length > 0 ? logs.join('\n') : '(Code ran with no console output)',
-        isError: false,
-      };
-    } catch (err) {
-      return { type: 'text', content: `Error: ${err.message}`, isError: true };
-    }
-  }
-
-  return {
-    type: 'text',
-    content: `Live browser preview is available for JavaScript and HTML/CSS. Use the "Code Editor" tab to run ${languageSlug.toUpperCase()} code.`,
-    isError: false,
-  };
-}
 
 function OutputBox({ output, label = 'Output' }) {
   if (!output) return null;
@@ -65,7 +23,7 @@ function OutputBox({ output, label = 'Output' }) {
           sandbox="allow-scripts"
           style={{
             width: '100%',
-            minHeight: 140,
+            minHeight: 160,
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-sm)',
             background: '#fff',
@@ -113,6 +71,7 @@ export default function LessonView() {
   const [quizPassed, setQuizPassed] = useState(isCompleted);
   const [ownCode, setOwnCode] = useState('');
   const [ownOutput, setOwnOutput] = useState(null);
+  const [runningOwnCode, setRunningOwnCode] = useState(false);
   const [ownCodeSubmitted, setOwnCodeSubmitted] = useState(isCompleted);
   const [ownCodeError, setOwnCodeError] = useState('');
 
@@ -123,6 +82,7 @@ export default function LessonView() {
     setQuizPassed(done);
     setOwnCode('');
     setOwnOutput(null);
+    setRunningOwnCode(false);
     setOwnCodeSubmitted(done);
     setOwnCodeError('');
   }, [lesson?.id]);
@@ -136,14 +96,73 @@ export default function LessonView() {
     );
   }
 
-  const handleRunOwnCode = () => {
+  const executePracticeCode = async (source) => {
+    setRunningOwnCode(true);
+    setOwnOutput(null);
+
+    try {
+      if (isWebLanguage(lang.slug)) {
+        if (lang.slug === 'javascript') {
+          const logs = [];
+          const customConsole = {
+            log: (...args) =>
+              logs.push(
+                args
+                  .map((arg) => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)))
+                  .join(' ')
+              ),
+            error: (...args) => logs.push('Error: ' + args.map(String).join(' ')),
+            warn: (...args) => logs.push('Warning: ' + args.map(String).join(' ')),
+          };
+          try {
+            const fn = new Function('console', source);
+            const result = fn(customConsole);
+            if (logs.length === 0 && result !== undefined) logs.push(String(result));
+            setOwnOutput({
+              type: 'text',
+              content: logs.length > 0 ? logs.join('\n') : '(Code ran with no output)',
+              isError: false,
+            });
+          } catch (err) {
+            setOwnOutput({ type: 'text', content: `Error: ${err.message}`, isError: true });
+          }
+        } else {
+          const doc = buildWebPreviewDoc(lang.slug, source);
+          setOwnOutput({ type: 'html', content: doc });
+        }
+      } else {
+        const result = await executeCodeRemote(lang.slug, source);
+        const stdout = result?.stdout || '';
+        const stderr = result?.stderr || '';
+        if (stderr) {
+          setOwnOutput({ type: 'text', content: stderr, isError: true });
+        } else {
+          setOwnOutput({
+            type: 'text',
+            content: stdout || '(Code ran with no output)',
+            isError: false,
+          });
+        }
+      }
+    } catch (err) {
+      setOwnOutput({
+        type: 'text',
+        content: `Error: ${err?.message || 'Failed to run code.'}`,
+        isError: true,
+      });
+    } finally {
+      setRunningOwnCode(false);
+    }
+  };
+
+  const handleRunOwnCode = async () => {
     setOwnCodeError('');
     const trimmed = ownCode.trim();
     if (!trimmed) {
       setOwnCodeError('Write or paste some code first to see its output.');
       return;
     }
-    setOwnOutput(runBrowserCode(trimmed, lang.slug));
+    await executePracticeCode(trimmed);
   };
 
   const handleQuizPass = () => {
@@ -153,7 +172,7 @@ export default function LessonView() {
     }
   };
 
-  const handleSubmitOwnCode = (e) => {
+  const handleSubmitOwnCode = async (e) => {
     e.preventDefault();
     setOwnCodeError('');
     const trimmed = ownCode.trim();
@@ -168,7 +187,7 @@ export default function LessonView() {
       return;
     }
 
-    setOwnOutput(runBrowserCode(trimmed, lang.slug));
+    await executePracticeCode(trimmed);
     setOwnCodeSubmitted(true);
     if (quizPassed && completeLesson) {
       completeLesson(lesson.id, lang.slug, lesson.xp, trimmed);
@@ -283,7 +302,7 @@ export default function LessonView() {
             onPass={handleQuizPass}
           />
 
-          {/* Step 3: Mandatory Own Code Submission + Output */}
+          {/* Step 3: Mandatory Own Code Submission + Real Output */}
           <div className="card" style={{ marginTop: 16, borderColor: ownCodeSubmitted ? 'var(--accent-green)' : 'var(--border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <h3 style={{ fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -335,11 +354,12 @@ export default function LessonView() {
                     type="button"
                     className="btn btn-secondary btn-sm"
                     onClick={handleRunOwnCode}
+                    disabled={runningOwnCode}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
                   >
-                    <Play size={13} /> Run Code
+                    <Play size={13} /> {runningOwnCode ? 'Running...' : 'Run Code'}
                   </button>
-                  <button type="submit" className="btn btn-primary btn-sm">
+                  <button type="submit" disabled={runningOwnCode} className="btn btn-primary btn-sm">
                     {ownCodeSubmitted ? 'Update My Code' : 'Submit My Code'}
                   </button>
                 </div>
