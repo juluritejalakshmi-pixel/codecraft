@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Code2, Lock, Zap } from 'lucide-react';
 import { getLanguageBySlug } from '../data/languages';
 import { COURSE_LESSONS } from '../data/courses';
 import { useAuth } from '../context/AuthContext';
@@ -15,13 +15,27 @@ export default function LessonView() {
   const lesson = lessons[currentIndex] || lessons[0];
   const nextLesson = lessons[currentIndex + 1];
 
-  const { completedLessons, completeLesson } = useAuth();
+  const { completedLessons = [], completeLesson } = useAuth() || {};
+  const safeCompleted = Array.isArray(completedLessons) ? completedLessons : [];
+  const isCompleted = lesson ? safeCompleted.includes(lesson.id) : false;
+
   const [code, setCode] = useState(lesson?.starterCode || '');
   const [mobileTab, setMobileTab] = useState('learn');
 
+  // Step 2 (Quiz) & Step 3 (Your Own Code) completion tracking
+  const [quizPassed, setQuizPassed] = useState(isCompleted);
+  const [ownCode, setOwnCode] = useState('');
+  const [ownCodeSubmitted, setOwnCodeSubmitted] = useState(isCompleted);
+  const [ownCodeError, setOwnCodeError] = useState('');
+
   useEffect(() => {
+    const done = lesson ? safeCompleted.includes(lesson.id) : false;
     setCode(lesson?.starterCode || '');
     setMobileTab('learn');
+    setQuizPassed(done);
+    setOwnCode('');
+    setOwnCodeSubmitted(done);
+    setOwnCodeError('');
   }, [lesson?.id]);
 
   if (!lesson) {
@@ -33,11 +47,35 @@ export default function LessonView() {
     );
   }
 
-  const isCompleted = completedLessons.includes(lesson.id);
-
-  const handlePass = (submittedCode) => {
-    completeLesson(lesson.id, lang.slug, lesson.xp, submittedCode || code);
+  const handleQuizPass = () => {
+    setQuizPassed(true);
+    if (ownCodeSubmitted && completeLesson) {
+      completeLesson(lesson.id, lang.slug, lesson.xp, ownCode || code);
+    }
   };
+
+  const handleSubmitOwnCode = (e) => {
+    e.preventDefault();
+    setOwnCodeError('');
+    const trimmed = ownCode.trim();
+
+    if (trimmed.length < 10) {
+      setOwnCodeError('Please write or paste your own code (at least 10 characters) related to this topic.');
+      return;
+    }
+
+    if (lesson.starterCode && trimmed === lesson.starterCode.trim()) {
+      setOwnCodeError('Please modify or write your own code instead of pasting the starter code as-is.');
+      return;
+    }
+
+    setOwnCodeSubmitted(true);
+    if (quizPassed && completeLesson) {
+      completeLesson(lesson.id, lang.slug, lesson.xp, trimmed);
+    }
+  };
+
+  const canGoNext = isCompleted || (quizPassed && ownCodeSubmitted);
 
   return (
     <main className="container" style={{ padding: '18px 12px 98px' }}>
@@ -47,7 +85,7 @@ export default function LessonView() {
         </Link>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <span className="badge badge-amber"><Zap size={12} /> {lesson.xp} XP</span>
-          {isCompleted && <span className="badge badge-green"><CheckCircle2 size={12} /> Done</span>}
+          {canGoNext && <span className="badge badge-green"><CheckCircle2 size={12} /> Done</span>}
         </div>
       </div>
 
@@ -70,6 +108,7 @@ export default function LessonView() {
 
       <div className="lesson-split">
         <div className={mobileTab !== 'learn' ? 'hide-mobile-panel' : ''}>
+          {/* Step 1: Lesson Explanation */}
           <div className="card">
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 4 }}>{lesson.chapter}</div>
             <h1 style={{ fontSize: '1.4rem', marginBottom: 10 }}>{lesson.title}</h1>
@@ -111,19 +150,82 @@ export default function LessonView() {
             )}
           </div>
 
+          {/* Step 2: Quiz */}
           <QuizWidget
             key={lesson.id}
             quiz={lesson.quiz}
             editorCode={code}
-            alreadyCompleted={isCompleted}
-            onPass={handlePass}
+            alreadyCompleted={isCompleted || quizPassed}
+            onPass={handleQuizPass}
           />
 
+          {/* Step 3: Mandatory Own Code Submission */}
+          <div className="card" style={{ marginTop: 16, borderColor: ownCodeSubmitted ? 'var(--accent-green)' : 'var(--border)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <h3 style={{ fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Code2 size={18} color="#06b6d4" /> Your Own Code Practice
+              </h3>
+              {ownCodeSubmitted && (
+                <span className="badge badge-green">
+                  <CheckCircle2 size={12} /> Submitted
+                </span>
+              )}
+            </div>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 12 }}>
+              Create your own <strong>{lang.name}</strong> code using what you learned in <strong>{lesson.title}</strong> and paste it below to unlock the next lesson.
+            </p>
+
+            <form onSubmit={handleSubmitOwnCode} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <textarea
+                value={ownCode}
+                onChange={(e) => setOwnCode(e.target.value)}
+                placeholder={`Write or paste your own ${lang.name} code for "${lesson.title}" here...`}
+                spellCheck={false}
+                style={{
+                  width: '100%',
+                  minHeight: 130,
+                  background: '#080c14',
+                  color: '#e2e8f0',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius-sm)',
+                  padding: 12,
+                  fontFamily: 'JetBrains Mono, monospace',
+                  fontSize: '0.84rem',
+                  lineHeight: 1.5,
+                  resize: 'vertical'
+                }}
+              />
+              {ownCodeError && (
+                <div style={{ color: '#f87171', fontSize: '0.84rem' }}>{ownCodeError}</div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  {quizPassed ? 'Quiz: Passed' : 'Quiz: Pending'} • {ownCodeSubmitted ? 'Own Code: Done' : 'Own Code: Required'}
+                </span>
+                <button type="submit" className="btn btn-primary btn-sm">
+                  {ownCodeSubmitted ? 'Update My Code' : 'Submit My Code'}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Locked / Unlocked Next Lesson Button */}
           {nextLesson && (
             <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}>
-              <Link to={`/courses/${lang.slug}/${nextLesson.id}`} className="btn btn-primary btn-sm">
-                Next: {nextLesson.title} <ArrowRight size={15} />
-              </Link>
+              {canGoNext ? (
+                <Link to={`/courses/${lang.slug}/${nextLesson.id}`} className="btn btn-primary btn-sm">
+                  Next: {nextLesson.title} <ArrowRight size={15} />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="btn btn-secondary btn-sm"
+                  style={{ opacity: 0.6, cursor: 'not-allowed', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                >
+                  <Lock size={14} /> Complete Quiz & Own Code to Unlock Next
+                </button>
+              )}
             </div>
           )}
         </div>
