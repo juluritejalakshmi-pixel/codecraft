@@ -6,6 +6,7 @@ export const htmlLessons = [
     xp: 50,
     content: "HTML defines page structure using tags. Headings go from <h1> (largest) to <h6> (smallest).",
     exampleCode: "<h1>Welcome to CodeCraft</h1>\n<p>Learn web development step by step.</p>\n<button>Get Started</button>",
+    exampleOutput: "Welcome to CodeCraft (large bold heading)\nLearn web development step by step. (paragraph text)\n[ Get Started ] (clickable button)",
     lineByLine: [
       { code: "<h1>Welcome to CodeCraft</h1>", explanation: "Main page heading." },
       { code: "<p>Learn web development step by step.</p>", explanation: "Paragraph text." },
@@ -26,6 +27,7 @@ export const htmlLessons = [
     xp: 55,
     content: "Use <ul>/<li> for bullet lists, <a href=\"...\"> for links, and <img src=\"...\" alt=\"...\"> for images.",
     exampleCode: "<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>\n<a href=\"https://example.com\" target=\"_blank\">Visit Site</a>",
+    exampleOutput: "• HTML\n• CSS\nVisit Site (clickable link opening example.com in a new tab)",
     lineByLine: [
       { code: "<ul> ... </ul>", explanation: "Creates an unordered (bulleted) list." },
       { code: "<li>HTML</li>", explanation: "Defines a single list item." },
@@ -46,6 +48,7 @@ export const htmlLessons = [
     xp: 65,
     content: "Collect user input using <form>, <label>, <input>, and a submit <button>.",
     exampleCode: "<form>\n  <label>Email</label>\n  <input type=\"email\" placeholder=\"you@example.com\" required />\n  <button type=\"submit\">Join</button>\n</form>",
+    exampleOutput: "Email [ you@example.com ] [ Join ]\n(Submitting requires a valid email address)",
     lineByLine: [
       { code: "<form>", explanation: "Wraps input controls for submission." },
       { code: "<label>Email</label>", explanation: "Describes the input field for accessibility." },
@@ -66,6 +69,7 @@ export const htmlLessons = [
     xp: 70,
     content: "Use meaningful tags like <header>, <nav>, <main>, <article>, and <footer> instead of only <div>.",
     exampleCode: "<header><h2>My Blog</h2></header>\n<main>\n  <article>\n    <h3>First Post</h3>\n    <p>Semantic HTML helps SEO.</p>\n  </article>\n</main>\n<footer><small>2026 My Blog</small></footer>",
+    exampleOutput: "My Blog (header)\nFirst Post (article heading)\nSemantic HTML helps SEO. (article text)\n2026 My Blog (small footer text)",
     lineByLine: [
       { code: "<header>", explanation: "Top banner or branding area." },
       { code: "<main>", explanation: "Primary unique content of the page." },
