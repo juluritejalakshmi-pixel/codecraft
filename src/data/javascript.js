@@ -6,6 +6,7 @@ export const jsLessons = [
     xp: 50,
     content: "Use const for values that do not change and let for values that can be reassigned.",
     exampleCode: "const platform = \"CodeCraft\";\nlet xp = 50;\nxp += 25;\nconsole.log(platform, \"XP:\", xp);",
+    exampleOutput: "CodeCraft XP: 75",
     lineByLine: [
       { code: "const platform = \"CodeCraft\";", explanation: "Constant variable (cannot be reassigned)." },
       { code: "let xp = 50;", explanation: "Reassignable variable starting at 50." },
@@ -27,6 +28,7 @@ export const jsLessons = [
     xp: 65,
     content: "Use === for strict equality comparisons and for/while loops to repeat tasks.",
     exampleCode: "for (let i = 1; i <= 4; i++) {\n  const label = i % 2 === 0 ? \"even\" : \"odd\";\n  console.log(i, label);\n}",
+    exampleOutput: "1 odd\n2 even\n3 odd\n4 even",
     lineByLine: [
       { code: "for (let i = 1; i <= 4; i++) {", explanation: "Loops i from 1 to 4." },
       { code: "const label = i % 2 === 0 ? \"even\" : \"odd\";", explanation: "Ternary shortcut choosing even or odd." },
@@ -47,6 +49,7 @@ export const jsLessons = [
     xp: 75,
     content: "map() transforms every item in an array; filter() keeps only items that pass a test.",
     exampleCode: "const nums = [1, 2, 3, 4];\nconst doubled = nums.map(n => n * 2);\nconst big = doubled.filter(n => n >= 6);\nconsole.log(\"Doubled:\", doubled);\nconsole.log(\"Filtered:\", big);",
+    exampleOutput: "Doubled: [2, 4, 6, 8]\nFiltered: [6, 8]",
     lineByLine: [
       { code: "const nums = [1, 2, 3, 4];", explanation: "Initial array of numbers." },
       { code: "const doubled = nums.map(n => n * 2);", explanation: "Creates [2, 4, 6, 8]." },
@@ -67,6 +70,7 @@ export const jsLessons = [
     xp: 80,
     content: "Objects store named properties. Destructuring pulls properties straight into variables.",
     exampleCode: "const user = { name: \"Alex\", level: 3, streak: 5 };\nconst { name, level } = user;\nconsole.log(name + \" is level \" + level);",
+    exampleOutput: "Alex is level 3",
     lineByLine: [
       { code: "const user = { name: \"Alex\", level: 3, streak: 5 };", explanation: "Creates an object with 3 properties." },
       { code: "const { name, level } = user;", explanation: "Extracts name and level into standalone variables." },
@@ -87,6 +91,7 @@ export const jsLessons = [
     xp: 90,
     content: "Use async / await to work with slow tasks (like API calls) cleanly from top to bottom.",
     exampleCode: "const wait = (ms) => new Promise(res => setTimeout(res, ms));\n\nasync function run() {\n  console.log(\"Loading...\");\n  await wait(100);\n  console.log(\"Done!\");\n}\nrun();",
+    exampleOutput: "Loading...\nDone!",
     lineByLine: [
       { code: "const wait = (ms) => new Promise(...);", explanation: "Creates a Promise that finishes after ms milliseconds." },
       { code: "async function run() {", explanation: "Marks the function so await can be used inside." },
