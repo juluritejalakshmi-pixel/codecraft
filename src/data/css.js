@@ -6,6 +6,7 @@ export const cssLessons = [
     xp: 50,
     content: "Every element is a box with content, padding (inside space), border, and margin (outside space).",
     exampleCode: "<style>\n  .box { background: #1e293b; color: #f8fafc; padding: 16px; border: 2px solid #38bdf8; border-radius: 10px; }\n</style>\n<div class=\"box\">Box Model Demo</div>",
+    exampleOutput: "[ Box Model Demo ] — dark box with light text, 16px inner padding, 2px blue border, and rounded corners",
     lineByLine: [
       { code: "background: #1e293b; color: #f8fafc;", explanation: "Sets dark background and light text." },
       { code: "padding: 16px;", explanation: "Adds inner space around the text." },
@@ -27,6 +28,7 @@ export const cssLessons = [
     xp: 65,
     content: "Flexbox aligns items in one direction (row or column) with easy spacing via gap.",
     exampleCode: "<style>\n  .row { display: flex; gap: 10px; }\n  .item { flex: 1; background: #0ea5e9; color: white; padding: 12px; text-align: center; border-radius: 6px; }\n</style>\n<div class=\"row\"><div class=\"item\">A</div><div class=\"item\">B</div><div class=\"item\">C</div></div>",
+    exampleOutput: "[  A  ]  [  B  ]  [  C  ]\n(3 equal-width blue boxes side by side with 10px gaps)",
     lineByLine: [
       { code: "display: flex; gap: 10px;", explanation: "Places children side by side with 10px space." },
       { code: "flex: 1;", explanation: "Gives every item equal width." }
@@ -46,6 +48,7 @@ export const cssLessons = [
     xp: 75,
     content: "CSS Grid arranges elements into both rows and columns effortlessly.",
     exampleCode: "<style>\n  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }\n  .cell { background: #6366f1; color: white; padding: 14px; border-radius: 8px; }\n</style>\n<div class=\"grid\"><div class=\"cell\">1</div><div class=\"cell\">2</div><div class=\"cell\">3</div><div class=\"cell\">4</div></div>",
+    exampleOutput: "[ 1 ]  [ 2 ]\n[ 3 ]  [ 4 ]\n(2x2 grid of equal-width indigo boxes with 10px gaps)",
     lineByLine: [
       { code: "display: grid;", explanation: "Turns the container into a 2D grid." },
       { code: "grid-template-columns: repeat(2, 1fr);", explanation: "Creates 2 equal-width columns." },
@@ -66,6 +69,7 @@ export const cssLessons = [
     xp: 80,
     content: "Use @media queries to adapt styles for phone screens, and transition for smooth hover effects.",
     exampleCode: "<style>\n  .btn { background: #6366f1; color: white; padding: 10px 18px; border: none; border-radius: 8px; transition: background 0.2s; }\n  .btn:hover { background: #06b6d4; }\n  @media (max-width: 500px) { .btn { width: 100%; } }\n</style>\n<button class=\"btn\">Responsive Button</button>",
+    exampleOutput: "[ Responsive Button ] — indigo button that smoothly turns cyan on hover and stretches full-width on screens <= 500px",
     lineByLine: [
       { code: "transition: background 0.2s;", explanation: "Smoothly animates color changes over 0.2 seconds." },
       { code: ".btn:hover { background: #06b6d4; }", explanation: "Changes color when hovered." },
