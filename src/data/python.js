@@ -6,6 +6,7 @@ export const pythonLessons = [
     xp: 50,
     content: "Python runs code from top to bottom. Use print() to display text or values. Text must be inside quotes.",
     exampleCode: "message = \"Hello, Python!\"\nyear = 2026\nprint(message)\nprint(\"Year:\", year)",
+    exampleOutput: "Hello, Python!\nYear: 2026",
     lineByLine: [
       { code: "message = \"Hello, Python!\"", explanation: "Creates a string variable named message." },
       { code: "year = 2026", explanation: "Creates an integer variable named year." },
@@ -27,6 +28,7 @@ export const pythonLessons = [
     xp: 60,
     content: "Python automatically detects types: str (text), int (whole number), float (decimal), and bool (True/False). Use f-strings to embed variables inside {}.",
     exampleCode: "name = \"Alex\"\nage = 18\nheight = 5.9\nis_student = True\nprint(f\"{name} is {age}, height {height}, student: {is_student}\")",
+    exampleOutput: "Alex is 18, height 5.9, student: True",
     lineByLine: [
       { code: "name = \"Alex\"", explanation: "String (str) variable holding text." },
       { code: "age = 18", explanation: "Integer (int) variable holding a whole number." },
@@ -49,6 +51,7 @@ export const pythonLessons = [
     xp: 65,
     content: "Use if, elif, and else to make decisions. Python uses indentation (spaces) to group lines inside each branch.",
     exampleCode: "score = 82\nif score >= 90:\n    print(\"Grade: A\")\nelif score >= 75:\n    print(\"Grade: B\")\nelse:\n    print(\"Grade: C\")",
+    exampleOutput: "Grade: B",
     lineByLine: [
       { code: "score = 82", explanation: "Stores the number 82 in score." },
       { code: "if score >= 90:", explanation: "Checks if score is 90 or higher (False here)." },
@@ -72,6 +75,7 @@ export const pythonLessons = [
     xp: 75,
     content: "Use for loops when you know how many times to repeat, and while loops to keep repeating as long as a condition stays True.",
     exampleCode: "for i in range(1, 4):\n    print(\"For:\", i)\n\ncount = 1\nwhile count <= 3:\n    print(\"While:\", count)\n    count += 1",
+    exampleOutput: "For: 1\nFor: 2\nFor: 3\nWhile: 1\nWhile: 2\nWhile: 3",
     lineByLine: [
       { code: "for i in range(1, 4):", explanation: "Loops i through 1, 2, and 3 (stops before 4)." },
       { code: "    print(\"For:\", i)", explanation: "Prints the current loop number." },
@@ -94,6 +98,7 @@ export const pythonLessons = [
     xp: 80,
     content: "Lists store ordered items inside []. Dictionaries store key-value pairs inside {}.",
     exampleCode: "skills = [\"HTML\", \"CSS\", \"Python\"]\nskills.append(\"JS\")\nuser = {\"name\": \"Alex\", \"xp\": 150}\nprint(skills[0], skills[-1])\nprint(user[\"name\"], user[\"xp\"])",
+    exampleOutput: "HTML JS\nAlex 150",
     lineByLine: [
       { code: "skills = [\"HTML\", \"CSS\", \"Python\"]", explanation: "Creates a list with 3 strings." },
       { code: "skills.append(\"JS\")", explanation: "Adds JS to the end of the list." },
@@ -115,6 +120,7 @@ export const pythonLessons = [
     xp: 80,
     content: "Functions let you reuse a block of logic. Use def to create a function and return to send a result back.",
     exampleCode: "def add(a, b):\n    return a + b\n\nresult = add(10, 25)\nprint(\"Result:\", result)",
+    exampleOutput: "Result: 35",
     lineByLine: [
       { code: "def add(a, b):", explanation: "Defines a function named add accepting two parameters." },
       { code: "    return a + b", explanation: "Calculates a + b and sends the value back." },
@@ -136,6 +142,7 @@ export const pythonLessons = [
     xp: 90,
     content: "A class is a blueprint for creating objects that bundle data (attributes) and behavior (methods) together.",
     exampleCode: "class Player:\n    def __init__(self, name, xp):\n        self.name = name\n        self.xp = xp\n    def show(self):\n        print(f\"{self.name}: {self.xp} XP\")\n\np = Player(\"Alex\", 100)\np.show()",
+    exampleOutput: "Alex: 100 XP",
     lineByLine: [
       { code: "class Player:", explanation: "Defines a new class blueprint named Player." },
       { code: "def __init__(self, name, xp):", explanation: "Constructor method that runs automatically when creating an object." },
@@ -158,6 +165,7 @@ export const pythonLessons = [
     xp: 85,
     content: "Wrap risky code inside try and handle errors cleanly inside except so your program does not crash.",
     exampleCode: "try:\n    result = 10 / 0\n    print(result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")",
+    exampleOutput: "Cannot divide by zero!",
     lineByLine: [
       { code: "try:", explanation: "Starts a block of code Python will watch for errors." },
       { code: "result = 10 / 0", explanation: "Triggers a ZeroDivisionError." },
