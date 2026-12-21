@@ -10,6 +10,8 @@ import Courses from './pages/Courses';
 import CourseDetail from './pages/CourseDetail';
 import LessonView from './pages/LessonView';
 import Challenges from './pages/Challenges';
+import Playground from './pages/Playground';
+import Leaderboard from './pages/Leaderboard';
 
 export default function App() {
   return (
@@ -23,6 +25,8 @@ export default function App() {
         <Route path="/courses/:slug" element={<CourseDetail />} />
         <Route path="/courses/:slug/:lessonId" element={<LessonView />} />
         <Route path="/challenges" element={<Challenges />} />
+        <Route path="/playground" element={<Playground />} />
+        <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       </Routes>
       <Footer />
