@@ -1,11 +1,98 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Code2, Lock, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Code2, Lock, Play, Terminal, Zap } from 'lucide-react';
 import { getLanguageBySlug } from '../data/languages';
 import { COURSE_LESSONS } from '../data/courses';
 import { useAuth } from '../context/AuthContext';
 import CodePlayground from '../components/editor/CodePlayground';
 import QuizWidget from '../components/learning/QuizWidget';
+
+function runBrowserCode(source, languageSlug) {
+  const slug = (languageSlug || '').toLowerCase();
+
+  if (slug === 'html' || slug === 'css' || slug === 'web') {
+    return { type: 'html', content: source };
+  }
+
+  if (slug === 'javascript' || slug === 'js') {
+    const logs = [];
+    const customConsole = {
+      log: (...args) =>
+        logs.push(
+          args
+            .map((arg) => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)))
+            .join(' ')
+        ),
+      error: (...args) => logs.push('Error: ' + args.map(String).join(' ')),
+      warn: (...args) => logs.push('Warning: ' + args.map(String).join(' ')),
+    };
+
+    try {
+      const fn = new Function('console', source);
+      const result = fn(customConsole);
+      if (logs.length === 0 && result !== undefined) {
+        logs.push(String(result));
+      }
+      return {
+        type: 'text',
+        content: logs.length > 0 ? logs.join('\n') : '(Code ran with no console output)',
+        isError: false,
+      };
+    } catch (err) {
+      return { type: 'text', content: `Error: ${err.message}`, isError: true };
+    }
+  }
+
+  return {
+    type: 'text',
+    content: `Live browser preview is available for JavaScript and HTML/CSS. Use the "Code Editor" tab to run ${languageSlug.toUpperCase()} code.`,
+    isError: false,
+  };
+}
+
+function OutputBox({ output, label = 'Output' }) {
+  if (!output) return null;
+
+  return (
+    <div style={{ marginTop: 10 }}>
+      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
+        <Terminal size={13} /> {label}
+      </div>
+      {output.type === 'html' ? (
+        <iframe
+          title={label}
+          srcDoc={output.content}
+          sandbox="allow-scripts"
+          style={{
+            width: '100%',
+            minHeight: 140,
+            border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-sm)',
+            background: '#fff',
+          }}
+        />
+      ) : (
+        <pre
+          style={{
+            background: '#050810',
+            border: `1px solid ${output.isError ? '#f87171' : 'var(--border)'}`,
+            borderRadius: 'var(--radius-sm)',
+            padding: 10,
+            overflowX: 'auto',
+            fontSize: '0.82rem',
+            fontFamily: 'JetBrains Mono, monospace',
+            color: output.isError ? '#f87171' : '#34d399',
+            lineHeight: 1.5,
+            margin: 0,
+            whiteSpace: 'pre-wrap',
+          }}
+        >
+          {output.content}
+        </pre>
+      )}
+    </div>
+  );
+}
 
 export default function LessonView() {
   const { slug, lessonId } = useParams();
@@ -25,6 +112,7 @@ export default function LessonView() {
   // Step 2 (Quiz) & Step 3 (Your Own Code) completion tracking
   const [quizPassed, setQuizPassed] = useState(isCompleted);
   const [ownCode, setOwnCode] = useState('');
+  const [ownOutput, setOwnOutput] = useState(null);
   const [ownCodeSubmitted, setOwnCodeSubmitted] = useState(isCompleted);
   const [ownCodeError, setOwnCodeError] = useState('');
 
@@ -34,6 +122,7 @@ export default function LessonView() {
     setMobileTab('learn');
     setQuizPassed(done);
     setOwnCode('');
+    setOwnOutput(null);
     setOwnCodeSubmitted(done);
     setOwnCodeError('');
   }, [lesson?.id]);
@@ -46,6 +135,16 @@ export default function LessonView() {
       </main>
     );
   }
+
+  const handleRunOwnCode = () => {
+    setOwnCodeError('');
+    const trimmed = ownCode.trim();
+    if (!trimmed) {
+      setOwnCodeError('Write or paste some code first to see its output.');
+      return;
+    }
+    setOwnOutput(runBrowserCode(trimmed, lang.slug));
+  };
 
   const handleQuizPass = () => {
     setQuizPassed(true);
@@ -69,6 +168,7 @@ export default function LessonView() {
       return;
     }
 
+    setOwnOutput(runBrowserCode(trimmed, lang.slug));
     setOwnCodeSubmitted(true);
     if (quizPassed && completeLesson) {
       completeLesson(lesson.id, lang.slug, lesson.xp, trimmed);
@@ -126,10 +226,34 @@ export default function LessonView() {
                   fontSize: '0.82rem',
                   fontFamily: 'JetBrains Mono, monospace',
                   color: '#e2e8f0',
-                  lineHeight: 1.55
+                  lineHeight: 1.55,
+                  margin: 0
                 }}>
                   {lesson.exampleCode}
                 </pre>
+
+                {lesson.exampleOutput && (
+                  <div style={{ marginTop: 10 }}>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 4 }}>
+                      Output
+                    </div>
+                    <pre style={{
+                      background: '#050810',
+                      border: '1px solid var(--border)',
+                      borderRadius: 'var(--radius-sm)',
+                      padding: 10,
+                      overflowX: 'auto',
+                      fontSize: '0.82rem',
+                      fontFamily: 'JetBrains Mono, monospace',
+                      color: '#34d399',
+                      lineHeight: 1.5,
+                      margin: 0,
+                      whiteSpace: 'pre-wrap'
+                    }}>
+                      {lesson.exampleOutput}
+                    </pre>
+                  </div>
+                )}
               </div>
             )}
 
@@ -159,7 +283,7 @@ export default function LessonView() {
             onPass={handleQuizPass}
           />
 
-          {/* Step 3: Mandatory Own Code Submission */}
+          {/* Step 3: Mandatory Own Code Submission + Output */}
           <div className="card" style={{ marginTop: 16, borderColor: ownCodeSubmitted ? 'var(--accent-green)' : 'var(--border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <h3 style={{ fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -172,7 +296,7 @@ export default function LessonView() {
               )}
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 12 }}>
-              Create your own <strong>{lang.name}</strong> code using what you learned in <strong>{lesson.title}</strong> and paste it below to unlock the next lesson.
+              Create your own <strong>{lang.name}</strong> code using what you learned in <strong>{lesson.title}</strong>, run it to check the output, and submit it to unlock the next lesson.
             </p>
 
             <form onSubmit={handleSubmitOwnCode} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -195,16 +319,30 @@ export default function LessonView() {
                   resize: 'vertical'
                 }}
               />
+
+              <OutputBox output={ownOutput} label="Your Code Output" />
+
               {ownCodeError && (
                 <div style={{ color: '#f87171', fontSize: '0.84rem' }}>{ownCodeError}</div>
               )}
+
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                   {quizPassed ? 'Quiz: Passed' : 'Quiz: Pending'} • {ownCodeSubmitted ? 'Own Code: Done' : 'Own Code: Required'}
                 </span>
-                <button type="submit" className="btn btn-primary btn-sm">
-                  {ownCodeSubmitted ? 'Update My Code' : 'Submit My Code'}
-                </button>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={handleRunOwnCode}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                  >
+                    <Play size={13} /> Run Code
+                  </button>
+                  <button type="submit" className="btn btn-primary btn-sm">
+                    {ownCodeSubmitted ? 'Update My Code' : 'Submit My Code'}
+                  </button>
+                </div>
               </div>
             </form>
           </div>
