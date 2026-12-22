@@ -318,4 +318,38 @@ export const javaLessons = [
       },
       {
         code: 'while (count <= 3) {',
-        explanation
+        explanation: 'Keeps looping as long as count is 3 or less.'
+      },
+      {
+        code: '    System.out.println("Step " + count);',
+        explanation: 'Prints the current step number each round.'
+      },
+      {
+        code: '    count = count + 1;',
+        explanation: 'Increases count so the loop can end.'
+      }
+    ],
+    starterCode:
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        int count = 1;\n' +
+      '        while (count <= 5) {\n' +
+      '            System.out.println("Count is " + count);\n' +
+      '            count = count + 1;\n' +
+      '        }\n' +
+      '    }\n' +
+      '}\n',
+    quiz: {
+      question: 'What happens if a while condition never becomes false?',
+      options: [
+        'The loop stops after 10 tries',
+        'The loop never runs',
+        'The loop repeats forever (infinite loop)',
+        'Java adds the missing condition'
+      ],
+      correctIndex: 2,
+      explanation:
+        'A while loop only stops when its condition becomes false.'
+    }
+  }
+];
