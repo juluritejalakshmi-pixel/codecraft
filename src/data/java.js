@@ -1,58 +1,22 @@
 export const javaLessons = [
   {
     id: 'java-b1',
-    chapter: 'Chapter 1: Absolute Basics',
-    title: 'What Is Java, Comments & Semicolons',
+    chapter: 'Chapter 1: Basics',
+    title: 'Comments & Semicolons',
     xp: 40,
-    content:
-      'Java is a popular language used for Android apps, web ' +
-      'backends, and large business software. Like C and C++, ' +
-      'Java compiles your code before running it. Every ' +
-      'statement ends with a semicolon ; so Java knows where ' +
-      'each instruction stops. Capitalization matters too: ' +
-      'Main and main are treated as different names. Write ' +
-      'hidden notes using // (one line) or /* ... */ ' +
-      '(multiple lines) - Java ignores them.',
-    exampleCode:
-      '// Single-line comment\n' +
-      '/* Multi-line\n' +
-      '   comment */\n' +
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        System.out.println("Welcome to Java!");\n' +
-      '    }\n' +
-      '}',
-    exampleOutput: 'Welcome to Java!',
+    content: 'Java compiles code and ends statements with ;. Use // or /* */ for comments.',
+    exampleCode: '// Comment\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println("Hi!");\n  }\n}',
+    exampleOutput: 'Hi!',
     lineByLine: [
-      {
-        code: '// Single-line comment',
-        explanation: 'Note ignored until the end of that line.'
-      },
-      {
-        code: '/* Multi-line ... */',
-        explanation: 'Note ignored across multiple lines.'
-      },
-      {
-        code: 'public class Main { ... }',
-        explanation: 'Wrapper holding all code in this Java file.'
-      },
-      {
-        code: 'System.out.println("Welcome to Java!");',
-        explanation: 'Prints the text inside quotes; ends with ;.'
-      }
+      { code: '// Comment', explanation: 'Ignored note in code.' },
+      { code: 'System.out.println("Hi!");', explanation: 'Prints text and ends with ;.' }
     ],
-    starterCode:
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        // Change the greeting below\n' +
-      '        System.out.println("Hello, CodeCraft!");\n' +
-      '    }\n' +
-      '}\n',
+    starterCode: 'public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello!");\n  }\n}\n',
     quiz: {
-      question: 'Which symbol ends most statements in Java?',
+      question: 'Which symbol ends statements in Java?',
       options: [':', ';', '.', ','],
       correctIndex: 1,
-      explanation: 'Java uses a semicolon (;) to end statements.'
+      explanation: 'Statements in Java end with a semicolon (;).'
     }
   },
   {
@@ -60,182 +24,40 @@ export const javaLessons = [
     chapter: 'Chapter 1: Basics',
     title: 'Classes & main Method',
     xp: 60,
-    content:
-      'Every Java program runs inside a class (here Main). ' +
-      'Execution begins at public static void main(String[] ' +
-      'args). Treat that header as your program starting ' +
-      'door for now - later chapters explain classes and methods ' +
-      'step by step. Inside main(), System.out.println() ' +
-      'prints text and moves to a new line. Keep the capital ' +
-      'S in System and String.',
-    exampleCode:
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        System.out.println("Hello, Java!");\n' +
-      '    }\n' +
-      '}',
+    content: 'Every Java program runs inside a class. Execution begins at public static void main(String[] args).',
+    exampleCode: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, Java!");\n    }\n}',
     exampleOutput: 'Hello, Java!',
     lineByLine: [
-      {
-        code: 'public class Main {',
-        explanation: 'Declares the Main class container.'
-      },
-      {
-        code: 'public static void main(String[] args) {',
-        explanation: 'Entry point Java runs first.'
-      },
-      {
-        code: 'System.out.println("Hello, Java!");',
-        explanation: 'Prints a line of text to the console.'
-      }
+      { code: 'public class Main {', explanation: 'Declares the Main class container.' },
+      { code: 'public static void main(String[] args) {', explanation: 'Entry point Java runs first.' },
+      { code: 'System.out.println("Hello, Java!");', explanation: 'Prints a line of text to the console.' }
     ],
-    starterCode:
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        System.out.println("Hello, Java!");\n' +
-      '    }\n' +
-      '}\n',
+    starterCode: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, Java!");\n    }\n}\n',
     quiz: {
       question: 'Which statement prints a line in Java?',
-      options: [
-        'print()',
-        'System.out.println()',
-        'console.log()',
-        'cout <<'
-      ],
+      options: ['print()', 'System.out.println()', 'console.log()', 'cout <<'],
       correctIndex: 1,
-      explanation:
-        'System.out.println() prints text followed by a newline.'
+      explanation: 'System.out.println() prints text followed by a newline.'
     }
   },
   {
     id: 'java-b2',
     chapter: 'Chapter 1: Basics',
-    title: 'Variables, Types & Simple Math',
+    title: 'Variables & Simple Math',
     xp: 50,
-    content:
-      'A variable is a labeled box that holds a value. Java ' +
-      'makes you name the type first: int (whole numbers), ' +
-      'double (decimals), boolean (true or false), char (one ' +
-      'letter in single quotes), and String (text in double ' +
-      'quotes - capital S). Do math with +, -, *, and / ' +
-      '(dividing two ints drops decimals). Using + with a ' +
-      'String joins text and values together.',
-    exampleCode:
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        int a = 10;\n' +
-      '        int b = 5;\n' +
-      '        double price = 9.5;\n' +
-      '        String name = "Java";\n' +
-      '        boolean isOpen = true;\n' +
-      '        System.out.println(a + b);\n' +
-      '        System.out.println(name + " " + price);\n' +
-      '        System.out.println(isOpen);\n' +
-      '    }\n' +
-      '}',
-    exampleOutput: '15\nJava 9.5\ntrue',
+    content: 'Declare types like int, double, and String before storing values.',
+    exampleCode: 'public class Main {\n  public static void main(String[] args) {\n    int a = 10;\n    int b = 5;\n    System.out.println(a + b);\n  }\n}',
+    exampleOutput: '15',
     lineByLine: [
-      {
-        code: 'int a = 10; int b = 5;',
-        explanation: 'Two whole-number variables ready for math.'
-      },
-      {
-        code: 'double price = 9.5;',
-        explanation: 'Stores a decimal number using double.'
-      },
-      {
-        code: 'String name = "Java";',
-        explanation: 'Stores text inside double quotes (capital S).'
-      },
-      {
-        code: 'boolean isOpen = true;',
-        explanation: 'Stores true or false (lowercase).'
-      },
-      {
-        code: 'System.out.println(name + " " + price);',
-        explanation: 'Joins text, a space, and price into one line.'
-      }
+      { code: 'int a = 10; int b = 5;', explanation: 'Stores two whole numbers.' },
+      { code: 'System.out.println(a + b);', explanation: 'Adds a and b and prints 15.' }
     ],
-    starterCode:
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        int x = 8;\n' +
-      '        int y = 4;\n' +
-      '        System.out.println(x + y);\n' +
-      '        System.out.println(x * y);\n' +
-      '    }\n' +
-      '}\n',
+    starterCode: 'public class Main {\n  public static void main(String[] args) {\n    int x = 6;\n    System.out.println(x * 2);\n  }\n}\n',
     quiz: {
-      question: 'Which type stores text in double quotes in Java?',
-      options: ['int', 'double', 'String', 'boolean'],
-      correctIndex: 2,
-      explanation: 'String (with a capital S) holds text values.'
-    }
-  },
-  {
-    id: 'java-b3',
-    chapter: 'Chapter 1: Basics',
-    title: 'Comparisons & if / else',
-    xp: 55,
-    content:
-      'Programs make decisions using if and else. Put the ' +
-      'check inside round brackets ( ) and the lines to run ' +
-      'inside curly braces { }. Common comparisons are == ' +
-      '(equal to), != (not equal), >, <, >=, and <=. ' +
-      'Remember: a single = stores a value, while == compares ' +
-      'two numbers or booleans.',
-    exampleCode:
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        int age = 20;\n' +
-      '        if (age >= 18) {\n' +
-      '            System.out.println("Adult");\n' +
-      '        } else {\n' +
-      '            System.out.println("Minor");\n' +
-      '        }\n' +
-      '    }\n' +
-      '}',
-    exampleOutput: 'Adult',
-    lineByLine: [
-      {
-        code: 'int age = 20;',
-        explanation: 'Stores 20 inside age.'
-      },
-      {
-        code: 'if (age >= 18) {',
-        explanation: 'Checks if age is 18 or more (true here).'
-      },
-      {
-        code: '    System.out.println("Adult");',
-        explanation: 'Runs only when the if condition is true.'
-      },
-      {
-        code: '} else {',
-        explanation: 'Backup block when the if check is false.'
-      },
-      {
-        code: '    System.out.println("Minor");',
-        explanation: 'Runs only when age is below 18.'
-      }
-    ],
-    starterCode:
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        int score = 70;\n' +
-      '        if (score >= 40) {\n' +
-      '            System.out.println("Pass");\n' +
-      '        } else {\n' +
-      '            System.out.println("Try again");\n' +
-      '        }\n' +
-      '    }\n' +
-      '}\n',
-    quiz: {
-      question:
-        'Which operator checks whether two numbers are equal?',
-      options: ['=', '==', '=>', ';'],
-      correctIndex: 1,
-      explanation: 'Use == to compare values; = assigns a value.'
+      question: 'Which keyword stores whole numbers in Java?',
+      options: ['int', 'String', 'boolean', 'char'],
+      correctIndex: 0,
+      explanation: 'int holds integer (whole) numbers.'
     }
   },
   {
@@ -243,45 +65,15 @@ export const javaLessons = [
     chapter: 'Chapter 1: Basics',
     title: 'Data Types & Conditions',
     xp: 70,
-    content:
-      'Java is statically typed: declare int, double, boolean, ' +
-      'or String before assigning values. Put conditions like ' +
-      'marks >= 50 inside if (...) to pick which branch runs. ' +
-      'In the starter code below, printing x > 5 directly ' +
-      'outputs true or false.',
-    exampleCode:
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        int marks = 85;\n' +
-      '        if (marks >= 50) {\n' +
-      '            System.out.println("Passed");\n' +
-      '        } else {\n' +
-      '            System.out.println("Failed");\n' +
-      '        }\n' +
-      '    }\n' +
-      '}',
+    content: 'Java is statically typed: declare int, double, boolean, or String before assigning values.',
+    exampleCode: 'public class Main {\n    public static void main(String[] args) {\n        int marks = 85;\n        if (marks >= 50) {\n            System.out.println("Passed");\n        } else {\n            System.out.println("Failed");\n        }\n    }\n}',
     exampleOutput: 'Passed',
     lineByLine: [
-      {
-        code: 'int marks = 85;',
-        explanation: 'Creates an integer variable named marks.'
-      },
-      {
-        code: 'if (marks >= 50) {',
-        explanation: 'Checks if marks is at least 50.'
-      },
-      {
-        code: 'else { ... }',
-        explanation: 'Runs if marks is below 50.'
-      }
+      { code: 'int marks = 85;', explanation: 'Creates an integer variable named marks.' },
+      { code: 'if (marks >= 50) {', explanation: 'Checks if marks is at least 50.' },
+      { code: 'else { ... }', explanation: 'Runs if marks is below 50.' }
     ],
-    starterCode:
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        int x = 10;\n' +
-      '        System.out.println(x > 5);\n' +
-      '    }\n' +
-      '}\n',
+    starterCode: 'public class Main {\n    public static void main(String[] args) {\n        int x = 10;\n        System.out.println(x > 5);\n    }\n}\n',
     quiz: {
       question: 'Which type stores true/false in Java?',
       options: ['bool', 'boolean', 'bit', 'flag'],
@@ -290,32 +82,126 @@ export const javaLessons = [
     }
   },
   {
-    id: 'java-b4',
+    id: 'java-b3',
     chapter: 'Chapter 2: Loops & Arrays',
-    title: 'Repeating Tasks with while Loops',
+    title: 'while Loops',
     xp: 60,
-    content:
-      'A while loop repeats a block of code as long as its ' +
-      'condition stays true. Always update your counter inside ' +
-      'the loop (like count = count + 1;). If the condition ' +
-      'never becomes false, the loop gets stuck repeating ' +
-      'forever (an infinite loop).',
-    exampleCode:
-      'public class Main {\n' +
-      '    public static void main(String[] args) {\n' +
-      '        int count = 1;\n' +
-      '        while (count <= 3) {\n' +
-      '            System.out.println("Step " + count);\n' +
-      '            count = count + 1;\n' +
-      '        }\n' +
-      '    }\n' +
-      '}',
-    exampleOutput: 'Step 1\nStep 2\nStep 3',
+    content: 'A while loop repeats while its condition is true. Update your counter inside the loop.',
+    exampleCode: 'public class Main {\n  public static void main(String[] args) {\n    int n = 1;\n    while (n <= 3) {\n      System.out.println(n);\n      n++;\n    }\n  }\n}',
+    exampleOutput: '1\n2\n3',
     lineByLine: [
-      {
-        code: 'int count = 1;',
-        explanation: 'Starts the counter at 1 before looping.'
-      },
-      {
-        code: 'while (count <= 3) {',
-        explanation
+      { code: 'while (n <= 3) {', explanation: 'Repeats while n is 3 or less.' },
+      { code: 'n++;', explanation: 'Adds 1 to n each round.' }
+    ],
+    starterCode: 'public class Main {\n  public static void main(String[] args) {\n    int n = 1;\n    while (n <= 2) { System.out.println(n); n++; }\n  }\n}\n',
+    quiz: {
+      question: 'What does n++ do in a loop?',
+      options: ['Adds 1 to n', 'Subtracts 1 from n', 'Stops the loop', 'Prints n'],
+      correctIndex: 0,
+      explanation: 'n++ increases n by 1.'
+    }
+  },
+  {
+    id: 'java-3',
+    chapter: 'Chapter 2: Loops & Arrays',
+    title: 'For Loops & Arrays',
+    xp: 75,
+    content: 'Use enhanced for-each loops to iterate cleanly over Java arrays.',
+    exampleCode: 'public class Main {\n    public static void main(String[] args) {\n        int[] nums = {2, 4, 6};\n        int sum = 0;\n        for (int n : nums) sum += n;\n        System.out.println("Sum: " + sum);\n    }\n}',
+    exampleOutput: 'Sum: 12',
+    lineByLine: [
+      { code: 'int[] nums = {2, 4, 6};', explanation: 'Creates an integer array with 3 elements.' },
+      { code: 'for (int n : nums) sum += n;', explanation: 'Adds each element n in nums to sum.' },
+      { code: 'System.out.println("Sum: " + sum);', explanation: 'Prints Sum: 12.' }
+    ],
+    starterCode: 'public class Main {\n    public static void main(String[] args) {\n        for (int i = 1; i <= 3; i++) System.out.println(i);\n    }\n}\n',
+    quiz: {
+      question: 'What is the output of {2, 4, 6} summed?',
+      options: ['10', '12', '14', '6'],
+      correctIndex: 1,
+      explanation: '2 + 4 + 6 = 12.'
+    }
+  },
+  {
+    id: 'java-b4',
+    chapter: 'Chapter 3: OOP',
+    title: 'Methods & return',
+    xp: 65,
+    content: 'Methods group reusable steps and can return a value using return.',
+    exampleCode: 'public class Main {\n  static int add(int a, int b) { return a + b; }\n  public static void main(String[] args) {\n    System.out.println(add(2, 3));\n  }\n}',
+    exampleOutput: '5',
+    lineByLine: [
+      { code: 'static int add(int a, int b)', explanation: 'Method taking two ints and returning an int.' },
+      { code: 'return a + b;', explanation: 'Sends the sum back to the caller.' }
+    ],
+    starterCode: 'public class Main {\n  static int mul(int a, int b) { return a * b; }\n  public static void main(String[] args) { System.out.println(mul(3, 4)); }\n}\n',
+    quiz: {
+      question: 'Which keyword sends a value back from a method?',
+      options: ['return', 'send', 'give', 'out'],
+      correctIndex: 0,
+      explanation: 'return passes the result back from a method.'
+    }
+  },
+  {
+    id: 'java-4',
+    chapter: 'Chapter 3: OOP',
+    title: 'Classes, Methods & Objects',
+    xp: 85,
+    content: 'Define helper methods and instantiate objects using the new keyword.',
+    exampleCode: 'class Greeter {\n    String greet(String name) {\n        return "Hi, " + name + "!";\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Greeter g = new Greeter();\n        System.out.println(g.greet("Java"));\n    }\n}',
+    exampleOutput: 'Hi, Java!',
+    lineByLine: [
+      { code: 'class Greeter {', explanation: 'Defines a helper class.' },
+      { code: 'Greeter g = new Greeter();', explanation: 'Creates an instance using new.' },
+      { code: 'System.out.println(g.greet("Java"));', explanation: 'Calls the method and prints Hi, Java!.' }
+    ],
+    starterCode: 'public class Main {\n    static int add(int a, int b) { return a + b; }\n    public static void main(String[] args) { System.out.println(add(3, 4)); }\n}\n',
+    quiz: {
+      question: 'Which keyword creates a new object in Java?',
+      options: ['create', 'make', 'new', 'init'],
+      correctIndex: 2,
+      explanation: 'new allocates and constructs a new object instance.'
+    }
+  },
+  {
+    id: 'java-b5',
+    chapter: 'Chapter 4: Collections',
+    title: 'Safe Code with try / catch',
+    xp: 75,
+    content: 'Use try and catch to handle runtime errors without crashing.',
+    exampleCode: 'public class Main {\n  public static void main(String[] args) {\n    try {\n      System.out.println(10 / 0);\n    } catch (ArithmeticException e) {\n      System.out.println("Error");\n    }\n  }\n}',
+    exampleOutput: 'Error',
+    lineByLine: [
+      { code: 'try { ... }', explanation: 'Runs risky code that might throw an exception.' },
+      { code: 'catch (ArithmeticException e)', explanation: 'Handles divide-by-zero errors safely.' }
+    ],
+    starterCode: 'public class Main {\n  public static void main(String[] args) {\n    try { System.out.println(10 / 2); } catch (Exception e) { System.out.println("Err"); }\n  }\n}\n',
+    quiz: {
+      question: 'Which block catches errors in Java?',
+      options: ['catch', 'rescue', 'except', 'fix'],
+      correctIndex: 0,
+      explanation: 'Java uses try / catch to handle exceptions.'
+    }
+  },
+  {
+    id: 'java-5',
+    chapter: 'Chapter 4: Collections',
+    title: 'ArrayList & Exceptions',
+    xp: 90,
+    content: 'ArrayList is a resizable list from java.util. Wrap risky code in try / catch to handle exceptions.',
+    exampleCode: 'import java.util.ArrayList;\n\npublic class Main {\n    public static void main(String[] args) {\n        ArrayList<String> list = new ArrayList<>();\n        list.add("Python");\n        list.add("Java");\n        System.out.println(list);\n    }\n}',
+    exampleOutput: '[Python, Java]',
+    lineByLine: [
+      { code: 'import java.util.ArrayList;', explanation: 'Imports ArrayList from Java standard library.' },
+      { code: 'ArrayList<String> list = new ArrayList<>();', explanation: 'Creates a resizable list of strings.' },
+      { code: 'list.add("Python"); list.add("Java");', explanation: 'Adds two items to the list.' }
+    ],
+    starterCode: 'import java.util.ArrayList;\npublic class Main {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(10); System.out.println(a.size());\n    }\n}\n',
+    quiz: {
+      question: 'Which package contains ArrayList?',
+      options: ['java.io', 'java.util', 'java.math', 'java.net'],
+      correctIndex: 1,
+      explanation: 'ArrayList lives in java.util.'
+    }
+  }
+];
