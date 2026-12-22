@@ -663,4 +663,28 @@ export const cppLessons = [
         explanation: "Creates a fixed-size array holding 3 integers."
       },
       {
-   
+        code: "cout << \"First: \" << nums[0] << endl;",
+        explanation: "Index 0 reads the first element, 10."
+      },
+      {
+        code: "cout << \"Last: \" << nums[2] << endl;",
+        explanation: "Index 2 reads the last element, 30."
+      }
+    ],
+    starterCode:
+      "#include <iostream>\n" +
+      "using namespace std;\n" +
+      "\n" +
+      "int main() {\n" +
+      "    int nums[3] = {10, 20, 30};\n" +
+      "    cout << nums[0] + nums[2] << endl;\n" +
+      "    return 0;\n" +
+      "}\n",
+    quiz: {
+      question: "What is the index of the LAST item in a 3-item array?",
+      options: ["3", "2", "1", "-1"],
+      correctIndex: 1,
+      explanation: "Indexes start at 0, so the last of 3 items is at index 2."
+    }
+  }
+];
