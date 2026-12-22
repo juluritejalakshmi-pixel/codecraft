@@ -318,4 +318,312 @@ export const javaLessons = [
       },
       {
         code: 'while (count <= 3) {',
-        explanation
+        explanation: 'Checks if count is 3 or less each round.'
+      },
+      {
+        code: 'System.out.println("Step " + count);',
+        explanation: 'Prints the current step number.'
+      },
+      {
+        code: 'count = count + 1;',
+        explanation: 'Increases count so the loop ends at Step 3.'
+      }
+    ],
+    exampleOutput: 'Step 1\nStep 2\nStep 3',
+    starterCode:
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        int count = 1;\n' +
+      '        while (count <= 3) {\n' +
+      '            System.out.println("Round " + count);\n' +
+      '            count = count + 1;\n' +
+      '        }\n' +
+      '    }\n' +
+      '}\n',
+    quiz: {
+      question:
+        'What happens if you forget count = count + 1; inside ' +
+        'while (count <= 3)?',
+      options: [
+        'It stops after 1 run',
+        'It repeats forever (infinite loop)',
+        'Java adds 1 automatically',
+        'It prints 3 and stops'
+      ],
+      correctIndex: 1,
+      explanation:
+        'If count stays 1, count <= 3 remains true forever.'
+    }
+  },
+  {
+    id: 'java-b5',
+    chapter: 'Chapter 2: Loops & Arrays',
+    title: 'Counting with for Loops',
+    xp: 65,
+    content:
+      'A standard for loop puts the start (int i = 1), stop ' +
+      'check (i <= 3), and step (i++, shorthand for adding 1) ' +
+      'all on one line. Use it when you know how many times ' +
+      'you want a block of code to repeat.',
+    exampleCode:
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        for (int i = 1; i <= 3; i++) {\n' +
+      '            System.out.println("Count: " + i);\n' +
+      '        }\n' +
+      '    }\n' +
+      '}',
+    exampleOutput: 'Count: 1\nCount: 2\nCount: 3',
+    lineByLine: [
+      {
+        code: 'for (int i = 1; i <= 3; i++) {',
+        explanation: 'Counts i from 1 to 3, adding 1 each round.'
+      },
+      {
+        code: 'i++',
+        explanation: 'Shorthand for i = i + 1.'
+      },
+      {
+        code: 'System.out.println("Count: " + i);',
+        explanation: 'Prints Count: 1, Count: 2, and Count: 3.'
+      }
+    ],
+    starterCode:
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        for (int i = 1; i <= 4; i++) {\n' +
+      '            System.out.println(i);\n' +
+      '        }\n' +
+      '    }\n' +
+      '}\n',
+    quiz: {
+      question: 'What does i++ do at the end of a for loop step?',
+      options: [
+        'Subtracts 1 from i',
+        'Adds 1 to i',
+        'Doubles i',
+        'Stops the loop'
+      ],
+      correctIndex: 1,
+      explanation: 'i++ increments i by 1 after each loop pass.'
+    }
+  },
+  {
+    id: 'java-b6',
+    chapter: 'Chapter 2: Loops & Arrays',
+    title: 'Arrays: Storing Lists of Values',
+    xp: 65,
+    content:
+      'An array stores multiple values of the same type under ' +
+      'one name using int[] and curly braces { }. Counting ' +
+      '(indexes) starts at 0 - so in a 3-item array, the slots ' +
+      'are nums[0], nums[1], and nums[2]. Read nums.length to ' +
+      'find how many items are inside.',
+    exampleCode:
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        int[] nums = {10, 20, 30};\n' +
+      '        System.out.println("First: " + nums[0]);\n' +
+      '        System.out.println("Last: " + nums[2]);\n' +
+      '        System.out.println("Count: " + nums.length);\n' +
+      '    }\n' +
+      '}',
+    exampleOutput: 'First: 10\nLast: 30\nCount: 3',
+    lineByLine: [
+      {
+        code: 'int[] nums = {10, 20, 30};',
+        explanation: 'Creates an int array containing 3 numbers.'
+      },
+      {
+        code: 'nums[0]',
+        explanation: 'Index 0 reads the first item (10).'
+      },
+      {
+        code: 'nums[2]',
+        explanation: 'Index 2 reads the third and last item (30).'
+      },
+      {
+        code: 'nums.length',
+        explanation: 'Gives the total count of items (3).'
+      }
+    ],
+    starterCode:
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        int[] nums = {5, 10, 15};\n' +
+      '        System.out.println(nums[1]);\n' +
+      '    }\n' +
+      '}\n',
+    quiz: {
+      question: 'Which index reads the first item in a Java array?',
+      options: ['1', '0', '-1', '3'],
+      correctIndex: 1,
+      explanation: 'Java arrays are zero-indexed, starting at 0.'
+    }
+  },
+  {
+    id: 'java-3',
+    chapter: 'Chapter 2: Loops & Arrays',
+    title: 'For Loops & Arrays',
+    xp: 75,
+    content:
+      'When you want to visit every item in an array without ' +
+      'managing an index variable i, use an enhanced for-each ' +
+      'loop: for (int n : nums). Writing sum += n; is shorthand ' +
+      'for sum = sum + n;.',
+    exampleCode:
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        int[] nums = {2, 4, 6};\n' +
+      '        int sum = 0;\n' +
+      '        for (int n : nums) sum += n;\n' +
+      '        System.out.println("Sum: " + sum);\n' +
+      '    }\n' +
+      '}',
+    exampleOutput: 'Sum: 12',
+    lineByLine: [
+      {
+        code: 'int[] nums = {2, 4, 6};',
+        explanation: 'Creates an integer array with 3 elements.'
+      },
+      {
+        code: 'for (int n : nums) sum += n;',
+        explanation: 'Adds each element n in nums to sum.'
+      },
+      {
+        code: 'System.out.println("Sum: " + sum);',
+        explanation: 'Prints Sum: 12.'
+      }
+    ],
+    starterCode:
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        for (int i = 1; i <= 3; i++)\n' +
+      '            System.out.println(i);\n' +
+      '    }\n' +
+      '}\n',
+    quiz: {
+      question: 'What is the output of {2, 4, 6} summed?',
+      options: ['10', '12', '14', '6'],
+      correctIndex: 1,
+      explanation: '2 + 4 + 6 = 12.'
+    }
+  },
+  {
+    id: 'java-b7',
+    chapter: 'Chapter 3: OOP',
+    title: 'Simple Methods & return',
+    xp: 65,
+    content:
+      'A method is a named block of reusable code inside a ' +
+      'class. List the return type before the method name ' +
+      '(int sends back a whole number; void sends back ' +
+      'nothing). Marking a helper method static lets main() ' +
+      'call it directly without creating an object first.',
+    exampleCode:
+      'public class Main {\n' +
+      '    static int add(int a, int b) {\n' +
+      '        return a + b;\n' +
+      '    }\n' +
+      '\n' +
+      '    public static void main(String[] args) {\n' +
+      '        int result = add(4, 6);\n' +
+      '        System.out.println("Sum: " + result);\n' +
+      '    }\n' +
+      '}',
+    exampleOutput: 'Sum: 10',
+    lineByLine: [
+      {
+        code: 'static int add(int a, int b) {',
+        explanation: 'Method taking two ints and returning an int.'
+      },
+      {
+        code: '    return a + b;',
+        explanation: 'Sends the calculated sum back to main().'
+      },
+      {
+        code: 'int result = add(4, 6);',
+        explanation: 'Calls add(4, 6) and stores 10 in result.'
+      },
+      {
+        code: 'System.out.println("Sum: " + result);',
+        explanation: 'Prints Sum: 10.'
+      }
+    ],
+    starterCode:
+      'public class Main {\n' +
+      '    static int doubleNum(int n) {\n' +
+      '        return n * 2;\n' +
+      '    }\n' +
+      '\n' +
+      '    public static void main(String[] args) {\n' +
+      '        System.out.println(doubleNum(5));\n' +
+      '    }\n' +
+      '}\n',
+    quiz: {
+      question: 'Which return type means a method sends back NO value?',
+      options: ['int', 'void', 'String', 'return'],
+      correctIndex: 1,
+      explanation: 'void indicates a method returns nothing.'
+    }
+  },
+  {
+    id: 'java-b8',
+    chapter: 'Chapter 3: OOP',
+    title: 'Understanding Objects & Classes',
+    xp: 70,
+    content:
+      'A class is a blueprint describing what data and actions ' +
+      'something has - for instance, a Player with a name and ' +
+      'xp. An object (like p) is one real item built from ' +
+      'that blueprint using the new keyword. Read or set an ' +
+      'object\'s fields using a dot . (like p.name).',
+    exampleCode:
+      'class Player {\n' +
+      '    String name;\n' +
+      '    int xp;\n' +
+      '}\n' +
+      '\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        Player p = new Player();\n' +
+      '        p.name = "Asha";\n' +
+      '        p.xp = 100;\n' +
+      '        System.out.println(p.name + ": " + p.xp);\n' +
+      '    }\n' +
+      '}',
+    exampleOutput: 'Asha: 100',
+    lineByLine: [
+      {
+        code: 'class Player {',
+        explanation: 'Defines a blueprint class named Player.'
+      },
+      {
+        code: 'Player p = new Player();',
+        explanation: 'Uses new to create one Player object named p.'
+      },
+      {
+        code: 'p.name = "Asha"; p.xp = 100;',
+        explanation: 'Uses dot notation to fill in p\'s fields.'
+      }
+    ],
+    starterCode:
+      'class Book {\n' +
+      '    String title;\n' +
+      '}\n' +
+      '\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        Book b = new Book();\n' +
+      '        b.title = "Java Guide";\n' +
+      '        System.out.println(b.title);\n' +
+      '    }\n' +
+      '}\n',
+    quiz: {
+      question: 'Which keyword creates an object from a class?',
+      options: ['new', 'class', 'void', 'static'],
+      correctIndex: 0,
+      explanation: 'The new keyword builds an object from a class blueprint.'
+    }
+  }
+];
