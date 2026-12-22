@@ -619,4 +619,10 @@ export const javaLessons = [
       "    }\n" +
       "}\n",
     quiz: {
-      questi
+      question: "Which keyword creates an object from a class?",
+      options: ["class", "new", "this", "static"],
+      correctIndex: 1,
+      explanation: "new builds a fresh object from the class blueprint."
+    }
+  }
+];
