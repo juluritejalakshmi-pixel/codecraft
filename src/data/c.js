@@ -621,4 +621,213 @@ export const cLessons = [
       'Every variable you create lives in a specific spot ' +
       'inside your computer memory (RAM) - just like a house ' +
       'has a street address. Putting & in front of a variable ' +
-      'name give
+      'name gives you its memory address instead of its value. ' +
+      'Use the %p format specifier (with (void*) before &x) if ' +
+      'you want to print that address.',
+    exampleCode:
+      '#include <stdio.h>\n\n' +
+      'int main() {\n' +
+      '    int x = 42;\n' +
+      '    printf("Value: %d\\n", x);\n' +
+      '    printf("Address: %p\\n", (void*)&x);\n' +
+      '    return 0;\n' +
+      '}',
+    exampleOutput:
+      'Value: 42\n' +
+      'Address: 0x7ffd... (changes between runs)',
+    lineByLine: [
+      {
+        code: 'int x = 42;',
+        explanation: 'Stores 42 at some available spot in memory.'
+      },
+      {
+        code: 'printf("Value: %d\\n", x);',
+        explanation: 'Prints the value stored inside x (42).'
+      },
+      {
+        code: '&x',
+        explanation: 'The & (address-of) symbol asks where x lives in memory.'
+      },
+      {
+        code: 'printf("Address: %p\\n", (void*)&x);',
+        explanation: '%p prints an address; (void*) matches C %p rule.'
+      }
+    ],
+    starterCode:
+      '#include <stdio.h>\n\n' +
+      'int main() {\n' +
+      '    int num = 7;\n' +
+      '    printf("Value: %d\\n", num);\n' +
+      '    printf("Address: %p\\n", (void*)&num);\n' +
+      '    return 0;\n' +
+      '}\n',
+    quiz: {
+      question:
+        'What does putting & in front of a variable (like &x) give you?',
+      options: [
+        'Its font color',
+        'Where it lives in memory (its address)',
+        'How many loops it runs',
+        'Its file name'
+      ],
+      correctIndex: 1,
+      explanation:
+        '& is the address-of operator, returning the variable memory location.'
+    }
+  },
+  {
+    id: 'c-5',
+    chapter: 'Chapter 4: Memory & Structs',
+    title: 'Pointers (& and *)',
+    xp: 90,
+    content:
+      'A pointer is simply a variable that stores another ' +
+      'variable memory address. Notice that * plays two ' +
+      'different roles: in a declaration (int *ptr) it means ' +
+      '"ptr is a pointer to an int," while later (*ptr) it ' +
+      'means "go to that address and read the value stored ' +
+      'there" (dereferencing).',
+    exampleCode:
+      '#include <stdio.h>\n\n' +
+      'int main() {\n' +
+      '    int x = 42;\n' +
+      '    int *ptr = &x;\n' +
+      '    printf("Value: %d\\n", x);\n' +
+      '    printf("Via pointer: %d\\n", *ptr);\n' +
+      '    return 0;\n' +
+      '}',
+    exampleOutput: 'Value: 42\nVia pointer: 42',
+    lineByLine: [
+      {
+        code: 'int x = 42;',
+        explanation: 'Stores 42 in integer variable x.'
+      },
+      {
+        code: 'int *ptr = &x;',
+        explanation: 'Creates pointer ptr holding the memory address of x.'
+      },
+      {
+        code: 'printf("Value: %d\\n", x);',
+        explanation: 'Prints 42 directly from x.'
+      },
+      {
+        code: 'printf("Via pointer: %d\\n", *ptr);',
+        explanation: 'Follows ptr with * to read 42 from memory.'
+      }
+    ],
+    starterCode:
+      '#include <stdio.h>\n\n' +
+      'int main() {\n' +
+      '    int x = 10;\n' +
+      '    int *p = &x;\n' +
+      '    printf("%d\\n", *p);\n' +
+      '    return 0;\n' +
+      '}\n',
+    quiz: {
+      question: 'Which operator gets a variable memory address?',
+      options: ['*', '&', '%', '#'],
+      correctIndex: 1,
+      explanation: '& is the address-of operator in C.'
+    }
+  },
+  {
+    id: 'c-b9',
+    chapter: 'Chapter 4: Memory & Structs',
+    title: 'Strings in C (char Arrays)',
+    xp: 70,
+    content:
+      'Unlike Python or JavaScript, C does not have a separate ' +
+      'string type. Instead, a string is an array of char ' +
+      'values wrapped in double quotes "..." (while a single ' +
+      'character uses single quotes like \'A\'). Writing ' +
+      'char name[20] reserves room for up to 19 letters plus ' +
+      'one hidden \\0 end marker. Print strings with %s.',
+    exampleCode:
+      '#include <stdio.h>\n\n' +
+      'int main() {\n' +
+      '    char name[20] = "Ravi";\n' +
+      '    printf("Hello, %s!\\n", name);\n' +
+      '    return 0;\n' +
+      '}',
+    exampleOutput: 'Hello, Ravi!',
+    lineByLine: [
+      {
+        code: 'char name[20] = "Ravi";',
+        explanation: 'Room for up to 19 chars plus the hidden \\0 end marker.'
+      },
+      {
+        code: 'printf("Hello, %s!\\n", name);',
+        explanation: '%s prints characters until it hits the hidden end marker.'
+      }
+    ],
+    starterCode:
+      '#include <stdio.h>\n\n' +
+      'int main() {\n' +
+      '    char city[20] = "Bengaluru";\n' +
+      '    printf("City: %s\\n", city);\n' +
+      '    return 0;\n' +
+      '}\n',
+    quiz: {
+      question: 'Which format specifier prints a string (char array) in C?',
+      options: ['%d', '%c', '%s', '%f'],
+      correctIndex: 2,
+      explanation: '%s prints strings, while %c prints one single character.'
+    }
+  },
+  {
+    id: 'c-6',
+    chapter: 'Chapter 4: Memory & Structs',
+    title: 'Structures (struct)',
+    xp: 85,
+    content:
+      'An array only holds items of the same type. A struct lets ' +
+      'you group different types - like a char array name and an ' +
+      'int marks - under one custom record name. Once you create ' +
+      'a struct variable, use a dot . to read each field inside ' +
+      'it.',
+    exampleCode:
+      '#include <stdio.h>\n\n' +
+      'struct Student {\n' +
+      '    char name[20];\n' +
+      '    int marks;\n' +
+      '};\n\n' +
+      'int main() {\n' +
+      '    struct Student s = {"Ravi", 92};\n' +
+      '    printf("%s: %d\\n", s.name, s.marks);\n' +
+      '    return 0;\n' +
+      '}',
+    exampleOutput: 'Ravi: 92',
+    lineByLine: [
+      {
+        code: 'struct Student {',
+        explanation: 'Defines a new struct type named Student.'
+      },
+      {
+        code: '    char name[20]; int marks;',
+        explanation: 'Groups a string (up to 19 chars) and an int together.'
+      },
+      {
+        code: 'struct Student s = {"Ravi", 92};',
+        explanation: 'Creates and initializes a Student variable s.'
+      },
+      {
+        code: 'printf("%s: %d\\n", s.name, s.marks);',
+        explanation: 'Uses dot notation (s.name, s.marks) to access each field.'
+      }
+    ],
+    starterCode:
+      '#include <stdio.h>\n\n' +
+      'struct Point { int x; int y; };\n\n' +
+      'int main() {\n' +
+      '    struct Point p = {3, 4};\n' +
+      '    printf("%d,%d\\n", p.x, p.y);\n' +
+      '    return 0;\n' +
+      '}\n',
+    quiz: {
+      question: 'Which operator accesses a struct field?',
+      options: ['.', '::', '=>', '#'],
+      correctIndex: 0,
+      explanation: 'Dot notation (s.marks) accesses fields on a struct variable.'
+    }
+  }
+];
