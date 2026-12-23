@@ -1,31 +1,19 @@
 import { useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 
-export default function QuizWidget({ quiz, editorCode, alreadyCompleted, onPass }) {
+export default function QuizWidget({ quiz, alreadyCompleted, onPass }) {
   const [selected, setSelected] = useState(null);
   const [quizSubmitted, setQuizSubmitted] = useState(false);
-
-  const [userCode, setUserCode] = useState('');
-  const [codeSubmitted, setCodeSubmitted] = useState(false);
 
   if (!quiz) return null;
 
   const isQuizCorrect = selected === quiz.correctIndex;
-  const hasCode = userCode.trim().length > 0;
 
   const handleCheckAnswer = () => {
     if (selected === null) return;
     setQuizSubmitted(true);
-    if (selected === quiz.correctIndex && codeSubmitted && hasCode && onPass) {
-      onPass(userCode);
-    }
-  };
-
-  const handleSubmitCode = () => {
-    if (!hasCode) return;
-    setCodeSubmitted(true);
-    if (quizSubmitted && isQuizCorrect && onPass) {
-      onPass(userCode);
+    if (selected === quiz.correctIndex && onPass) {
+      onPass();
     }
   };
 
@@ -104,67 +92,6 @@ export default function QuizWidget({ quiz, editorCode, alreadyCompleted, onPass 
                 </div>
               )}
             </div>
-          </div>
-        )}
-      </div>
-
-      {/* Card 2: Your Code */}
-      <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <h3 style={{ fontSize: '1.05rem' }}>Your Code</h3>
-          {editorCode && !codeSubmitted && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setUserCode(editorCode)}
-            >
-              Copy from Editor
-            </button>
-          )}
-        </div>
-
-        <textarea
-          className="input"
-          rows={4}
-          value={userCode}
-          onChange={(e) => { if (!codeSubmitted) setUserCode(e.target.value); }}
-          placeholder="Paste or type your code here..."
-          style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.85rem', resize: 'vertical' }}
-        />
-
-        {!codeSubmitted ? (
-          <button
-            type="button"
-            onClick={handleSubmitCode}
-            disabled={!hasCode}
-            className="btn btn-primary btn-sm"
-            style={{ marginTop: 12 }}
-          >
-            Submit Code
-          </button>
-        ) : (
-          <div style={{
-            marginTop: 12,
-            padding: 12,
-            borderRadius: 'var(--radius-sm)',
-            background: 'rgba(16, 185, 129, 0.12)',
-            display: 'flex',
-            gap: 10,
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap'
-          }}>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '0.9rem' }}>
-              <CheckCircle2 size={18} color="#10b981" />
-              <span><strong>Code submitted!</strong></span>
-            </div>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setCodeSubmitted(false)}
-            >
-              Edit Code
-            </button>
           </div>
         )}
       </div>
