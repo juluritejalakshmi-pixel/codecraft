@@ -60,11 +60,12 @@ export default function LessonView() {
   const lesson = lessons[currentIndex] || lessons[0];
   const nextLesson = lessons[currentIndex + 1];
 
-  const { completedLessons = [], completeLesson } = useAuth() || {};
+  const { completedLessons = [], completeLesson, lastLesson, draftCode, saveLessonPosition } = useAuth() || {};
   const safeCompleted = Array.isArray(completedLessons) ? completedLessons : [];
   const isCompleted = lesson ? safeCompleted.includes(lesson.id) : false;
 
   const [code, setCode] = useState(lesson?.starterCode || '');
+  const [activeLine, setActiveLine] = useState(null);
   const [mobileTab, setMobileTab] = useState('learn');
 
   // Step 2 (Quiz) & Step 3 (Your Own Code) completion tracking
@@ -77,7 +78,9 @@ export default function LessonView() {
 
   useEffect(() => {
     const done = lesson ? safeCompleted.includes(lesson.id) : false;
-    setCode(lesson?.starterCode || '');
+    const savedDraft = lastLesson?.lessonId === lesson?.id ? draftCode : '';
+    setCode(savedDraft || lesson?.starterCode || '');
+    if (saveLessonPosition) saveLessonPosition(lang.slug, lesson?.id, savedDraft || lesson?.starterCode || '');
     setMobileTab('learn');
     setQuizPassed(done);
     setOwnCode('');
@@ -86,6 +89,11 @@ export default function LessonView() {
     setOwnCodeSubmitted(done);
     setOwnCodeError('');
   }, [lesson?.id]);
+
+  const handleCodeChange = (nextCode) => {
+    setCode(nextCode);
+    if (saveLessonPosition) saveLessonPosition(lang.slug, lesson?.id, nextCode);
+  };
 
   if (!lesson) {
     return (
@@ -233,6 +241,18 @@ export default function LessonView() {
             <h1 style={{ fontSize: '1.4rem', marginBottom: 10 }}>{lesson.title}</h1>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.65, fontSize: '0.94rem' }}>{lesson.content}</p>
 
+            {lesson.isMiniProject && lesson.projectSteps?.length > 0 && (
+              <div style={{ marginTop: 16, display: 'grid', gap: 8 }}>
+                <h3 style={{ fontSize: '1rem', margin: 0 }}>Mini-Project Steps</h3>
+                {lesson.projectSteps.map((step, idx) => (
+                  <div key={step.title} className="card" style={{ padding: 10, margin: 0, borderColor: 'var(--border)' }}>
+                    <strong style={{ fontSize: '0.88rem' }}>{idx + 1}. {step.title}</strong>
+                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', marginTop: 3 }}>{step.detail}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
             {lesson.exampleCode && (
               <div style={{ marginTop: 16 }}>
                 <h3 style={{ fontSize: '1rem', marginBottom: 8 }}>Example Program</h3>
@@ -248,7 +268,38 @@ export default function LessonView() {
                   lineHeight: 1.55,
                   margin: 0
                 }}>
-                  {lesson.exampleCode}
+                  {lesson.exampleCode.split('\n').map((line, lineIndex) => {
+                    const matchingIndex = lesson.lineByLine?.findIndex((item) => {
+                      const snippet = String(item.code || '').replace(/^Line \d+: /, '').trim();
+                      return snippet && (line.includes(snippet) || snippet.includes(line.trim()));
+                    });
+                    const lineNumber = matchingIndex >= 0 ? matchingIndex : null;
+                    return (
+                      <button
+                        type="button"
+                        key={`${lineIndex}-${line}`}
+                        onClick={() => lineNumber !== null && setActiveLine(lineNumber)}
+                        style={{
+                          display: 'block',
+                          width: '100%',
+                          textAlign: 'left',
+                          border: 0,
+                          borderRadius: 4,
+                          padding: '2px 6px',
+                          marginLeft: -6,
+                          background: activeLine === lineNumber && lineNumber !== null ? 'rgba(99,102,241,.28)' : 'transparent',
+                          color: 'inherit',
+                          fontFamily: 'inherit',
+                          fontSize: 'inherit',
+                          lineHeight: 'inherit',
+                          cursor: lineNumber !== null ? 'pointer' : 'default',
+                          whiteSpace: 'pre'
+                        }}
+                      >
+                        {line || ' '}
+                      </button>
+                    );
+                  })}
                 </pre>
 
                 {lesson.exampleOutput && (
@@ -281,12 +332,27 @@ export default function LessonView() {
                 <h3 style={{ fontSize: '1rem', marginBottom: 6 }}>Line-by-Line Explanation</h3>
                 <div className="line-breakdown">
                   {lesson.lineByLine.map((item, idx) => (
-                    <div key={idx} className="line-item">
+                    <button
+                      type="button"
+                      key={idx}
+                      className="line-item"
+                      onClick={() => setActiveLine(idx)}
+                      style={{
+                        width: '100%',
+                        textAlign: 'left',
+                        border: activeLine === idx ? '1px solid var(--accent-indigo)' : '1px solid transparent',
+                        background: activeLine === idx ? 'rgba(99,102,241,.10)' : 'transparent',
+                        color: 'inherit',
+                        cursor: 'pointer',
+                        borderRadius: 'var(--radius-sm)',
+                        padding: 8
+                      }}
+                    >
                       <div className="line-code">
                         Line {idx + 1}: {item.code}
                       </div>
                       <div className="line-explain">{item.explanation}</div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -392,7 +458,7 @@ export default function LessonView() {
           <CodePlayground
             languageSlug={lang.slug}
             code={code}
-            onChange={setCode}
+            onChange={handleCodeChange}
             starterCode={lesson.starterCode}
           />
         </div>

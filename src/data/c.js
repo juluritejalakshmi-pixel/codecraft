@@ -829,5 +829,38 @@ export const cLessons = [
       correctIndex: 0,
       explanation: 'Dot notation (s.marks) accesses fields on a struct variable.'
     }
+  },
+  {
+    id: 'c-project',
+    chapter: 'Chapter 7: Guided Mini-Project',
+    title: 'Mini-Project: Build a CLI Calculator',
+    xp: 120,
+    content: 'Combine variables, functions, conditionals, and input/output to build a calculator command-line program.',
+    isMiniProject: true,
+    projectSteps: [
+      { title: 'Declare values', detail: 'Create variables for two numbers and an operator.' },
+      { title: 'Read or assign input', detail: 'Use values directly or scanf for interactive input.' },
+      { title: 'Branch by operator', detail: 'Use switch or if / else for each operation.' },
+      { title: 'Handle division', detail: 'Check that the second number is not zero.' },
+      { title: 'Print the result', detail: 'Format and display the answer clearly.' }
+    ],
+    exampleCode: '#include <stdio.h>\nint main() {\n    double a = 12, b = 3;\n    char op = \'/\';\n    if (op == \'+\') printf("%g\\n", a + b);\n    else if (op == \'/\' && b != 0) printf("%g\\n", a / b);\n    return 0;\n}',
+    exampleOutput: '4',
+    lineByLine: [
+      { code: 'double a = 12, b = 3;', explanation: 'Stores the two calculator values.' },
+      { code: 'char op = \'/\';', explanation: 'Stores the selected division operator.' },
+      { code: 'b != 0', explanation: 'Protects against division by zero.' }
+    ],
+    starterCode: '#include <stdio.h>\nint main() {\n    // Build your calculator here\n    return 0;\n}\n',
+    quiz: {
+      type: 'bugfix',
+      drillType: 'fix-the-bug',
+      code: 'printf("Hello")',
+      question: 'Find the missing character at the end of this C statement.',
+      acceptedAnswers: ['printf("Hello");'],
+      correctIndex: 0,
+      options: ['printf("Hello")', 'printf("Hello");', 'print("Hello");', 'printf("Hello")/'],
+      explanation: 'C statements end with a semicolon.'
+    }
   }
 ];

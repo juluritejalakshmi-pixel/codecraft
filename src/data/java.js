@@ -203,5 +203,38 @@ export const javaLessons = [
       correctIndex: 1,
       explanation: 'ArrayList lives in java.util.'
     }
+  },
+  {
+    id: 'java-project',
+    chapter: 'Chapter 6: Guided Mini-Project',
+    title: 'Mini-Project: Build a Student Roster',
+    xp: 120,
+    content: 'Combine arrays or ArrayList, loops, classes, and methods to manage a small student roster.',
+    isMiniProject: true,
+    projectSteps: [
+      { title: 'Create a Student class', detail: 'Store name and score fields.' },
+      { title: 'Build the roster', detail: 'Use an ArrayList to hold Student objects.' },
+      { title: 'Add students', detail: 'Create objects and add them to the list.' },
+      { title: 'Calculate an average', detail: 'Loop through scores and sum them.' },
+      { title: 'Print the roster', detail: 'Display every student with a formatted result.' }
+    ],
+    exampleCode: 'import java.util.ArrayList;\npublic class Main {\n  static class Student { String name; int xp; Student(String n,int x){name=n;xp=x;} }\n  public static void main(String[] args) {\n    ArrayList<Student> roster = new ArrayList<>();\n    roster.add(new Student("Asha", 120));\n    for (Student s : roster) System.out.println(s.name + ": " + s.xp);\n  }\n}',
+    exampleOutput: 'Asha: 120',
+    lineByLine: [
+      { code: 'static class Student', explanation: 'Defines the data shape for a student.' },
+      { code: 'ArrayList<Student> roster', explanation: 'Creates a resizable roster of Student objects.' },
+      { code: 'for (Student s : roster)', explanation: 'Loops through each student.' }
+    ],
+    starterCode: 'import java.util.ArrayList;\npublic class Main {\n  public static void main(String[] args) {\n    // Build your roster here\n  }\n}\n',
+    quiz: {
+      type: 'prediction',
+      drillType: 'prediction',
+      code: 'int[] nums = {2, 4, 6};\nSystem.out.println(nums.length);',
+      question: 'What will this Java code print?',
+      acceptedAnswers: ['3'],
+      correctIndex: 0,
+      options: ['2', '3', '6', '12'],
+      explanation: 'The array has three elements, so length is 3.'
+    }
   }
 ];
