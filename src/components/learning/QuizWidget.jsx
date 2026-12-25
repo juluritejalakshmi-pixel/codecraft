@@ -7,6 +7,8 @@ export default function QuizWidget({ quiz, editorCode, alreadyCompleted, onPass 
 
   const [userCode, setUserCode] = useState('');
   const [codeSubmitted, setCodeSubmitted] = useState(false);
+  const [drillAnswer, setDrillAnswer] = useState('');
+  const [drillSubmitted, setDrillSubmitted] = useState(false);
 
   if (!quiz) return null;
 
@@ -29,6 +31,27 @@ export default function QuizWidget({ quiz, editorCode, alreadyCompleted, onPass 
     }
   };
 
+  const drillType = quiz?.drillType || quiz?.type;
+  const isDrill = drillType === 'prediction' || drillType === 'bugfix' ||
+    drillType === 'output-prediction' || drillType === 'fix-the-bug';
+  const normalizedAnswer = drillAnswer.trim();
+  const acceptedAnswers = Array.isArray(quiz.acceptedAnswers)
+    ? quiz.acceptedAnswers
+    : quiz.answer !== undefined
+      ? [quiz.answer]
+      : quiz.correctAnswer !== undefined
+        ? [quiz.correctAnswer]
+        : [];
+  const drillCorrect = acceptedAnswers.some((answer) =>
+    String(answer).trim().toLowerCase() === normalizedAnswer.toLowerCase()
+  );
+
+  const handleCheckDrill = () => {
+    if (!normalizedAnswer) return;
+    setDrillSubmitted(true);
+    if (drillCorrect && onPass) onPass(editorCode || '');
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 18 }}>
       {/* Card 1: Quick Quiz */}
@@ -40,6 +63,57 @@ export default function QuizWidget({ quiz, editorCode, alreadyCompleted, onPass 
 
         <p style={{ marginBottom: 14, color: 'var(--text-primary)' }}>{quiz.question}</p>
 
+        {isDrill && quiz.code && (
+          <pre style={{
+            background: '#080c14',
+            border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-sm)',
+            padding: 10,
+            margin: '0 0 12px',
+            overflowX: 'auto',
+            fontFamily: 'JetBrains Mono, monospace',
+            fontSize: '0.82rem',
+            color: '#e2e8f0'
+          }}>
+            {quiz.code}
+          </pre>
+        )}
+
+        {isDrill ? (
+          <>
+            <input
+              className="input"
+              value={drillAnswer}
+              onChange={(e) => setDrillAnswer(e.target.value)}
+              disabled={drillSubmitted}
+              placeholder={drillType.includes('bug') ? 'Type the corrected code...' : 'Type the predicted output...'}
+              style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.85rem' }}
+            />
+            {!drillSubmitted ? (
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleCheckDrill} disabled={!normalizedAnswer} style={{ marginTop: 12 }}>
+                Check Answer
+              </button>
+            ) : (
+              <div style={{
+                marginTop: 12,
+                padding: 12,
+                borderRadius: 'var(--radius-sm)',
+                background: drillCorrect ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                color: 'var(--text-primary)',
+                fontSize: '0.9rem'
+              }}>
+                <strong>{drillCorrect ? 'Correct!' : 'Not quite.'}</strong>{' '}
+                {quiz.explanation}
+                {!drillCorrect && (
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setDrillSubmitted(false); setDrillAnswer(''); }} style={{ marginLeft: 8 }}>
+                    Try Again
+                  </button>
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {quiz.options.map((opt, idx) => {
             const picked = selected === idx;
@@ -105,6 +179,8 @@ export default function QuizWidget({ quiz, editorCode, alreadyCompleted, onPass 
               )}
             </div>
           </div>
+        )}
+          </>
         )}
       </div>
 

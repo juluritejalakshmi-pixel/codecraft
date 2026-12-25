@@ -2,11 +2,37 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Play, Trophy, Zap } from 'lucide-react';
 import { LANGUAGES } from '../data/languages';
 import { COURSE_LESSONS } from '../data/courses';
+import { useAuth } from '../context/AuthContext';
 
 export default function Home() {
+  const { user, lastLesson } = useAuth() || {};
+  const resumeLesson = lastLesson?.language && lastLesson?.lessonId
+    ? (COURSE_LESSONS[lastLesson.language] || []).find((item) => item.id === lastLesson.lessonId)
+    : null;
   return (
     <main>
       <section className="container" style={{ padding: '56px 18px 48px' }}>
+        {user && resumeLesson && (
+          <Link
+            to={`/courses/${lastLesson.language}/${lastLesson.lessonId}`}
+            className="card"
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 12,
+              marginBottom: 20,
+              borderColor: 'var(--accent-indigo)',
+              background: 'rgba(99, 102, 241, 0.08)'
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 3 }}>Jump Back In</div>
+              <strong>{resumeLesson.title}</strong>
+            </div>
+            <span className="btn btn-primary btn-sm">Continue Lesson <ArrowRight size={14} /></span>
+          </Link>
+        )}
         <div className="hero-grid">
           <div>
             <span className="badge" style={{ marginBottom: 16 }}>

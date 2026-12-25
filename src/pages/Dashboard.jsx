@@ -13,6 +13,7 @@ export default function Dashboard() {
     completedLessons = [],
     unlockedAchievements = [],
     history = [],
+    lastLesson,
   } = useAuth() || {};
 
   const safeLessons = Array.isArray(completedLessons) ? completedLessons : [];
@@ -31,6 +32,19 @@ export default function Dashboard() {
       <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
         Track your progress, streaks, and unlocked achievements.
       </p>
+      {lastLesson?.language && lastLesson?.lessonId && (
+        <Link
+          to={`/courses/${lastLesson.language}/${lastLesson.lessonId}`}
+          className="card"
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, borderColor: 'var(--accent-indigo)' }}
+        >
+          <div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Jump Back In</div>
+            <strong>{(COURSE_LESSONS[lastLesson.language] || []).find((item) => item.id === lastLesson.lessonId)?.title || 'Continue learning'}</strong>
+          </div>
+          <span className="btn btn-primary btn-sm">Continue</span>
+        </Link>
+      )}
 
       <div className="grid-stats" style={{ marginBottom: 24 }}>
         <div className="card">

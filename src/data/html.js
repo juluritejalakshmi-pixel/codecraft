@@ -235,5 +235,38 @@ export const htmlLessons = [
       correctIndex: 1,
       explanation: "<main> identifies the primary page content."
     }
+  },
+  {
+    id: 'html-project',
+    chapter: 'Chapter 6: Guided Mini-Project',
+    title: 'Mini-Project: Build a Profile Card',
+    xp: 120,
+    content: 'Combine headings, paragraphs, images or avatars, links, semantic tags, and classes to create a complete profile card.',
+    isMiniProject: true,
+    projectSteps: [
+      { title: 'Create the card container', detail: 'Use a div or article for the profile.' },
+      { title: 'Add identity', detail: 'Include a name heading and role paragraph.' },
+      { title: 'Add an avatar', detail: 'Use an img with descriptive alt text.' },
+      { title: 'Add profile details', detail: 'Create a short bio and skill list.' },
+      { title: 'Add a link', detail: 'Finish with a profile or contact button.' }
+    ],
+    exampleCode: '<article class="profile">\n  <h1>Sam Rivera</h1>\n  <p>Frontend Learner</p>\n  <p>I build accessible, friendly web pages.</p>\n  <a href="https://example.com">View Profile</a>\n</article>',
+    exampleOutput: 'Sam Rivera\nFrontend Learner\nI build accessible, friendly web pages.\nView Profile',
+    lineByLine: [
+      { code: '<article class="profile">', explanation: 'Creates a semantic container for the card.' },
+      { code: '<h1>Sam Rivera</h1>', explanation: 'Displays the profile name.' },
+      { code: '<a href="https://example.com">', explanation: 'Adds a clickable profile link.' }
+    ],
+    starterCode: '<article>\n  <h1>Your Name</h1>\n  <p>Your role</p>\n  <a href="#">View Profile</a>\n</article>\n',
+    quiz: {
+      type: 'bugfix',
+      drillType: 'fix-the-bug',
+      code: '<button>Save<button>',
+      question: 'Find and fix the closing tag.',
+      acceptedAnswers: ['<button>Save</button>'],
+      correctIndex: 0,
+      options: ['<button>Save<button>', '<button>Save</button>', '<close>Save</close>', '<button>Save/<button>'],
+      explanation: 'A normal HTML element must close with the slash tag, </button>.'
+    }
   }
 ];

@@ -60,40 +60,54 @@ export async function executeCodeRemote(slug, code, stdin = '') {
   if (!cfg) {
     return { ok: false, stdout: '', stderr: `Unsupported language: ${slug}` };
   }
+  let lastError = null;
 
-  try {
-    const res = await fetch(EXECUTE_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        language: cfg.language,
-        version: cfg.version,
-        files: [{ name: cfg.fileName, content: code }],
-        stdin
-      })
-    });
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const res = await fetch(EXECUTE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          language: cfg.language,
+          version: cfg.version,
+          files: [{ name: cfg.fileName, content: code }],
+          stdin
+        })
+      });
+      clearTimeout(timer);
 
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`HTTP ${res.status}: ${errText}`);
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+
+      const data = await res.json();
+      const run = data.run || {};
+      const compile = data.compile || {};
+      const stdout = run.stdout || '';
+      const stderr = (compile.stderr || '') + (run.stderr || '');
+
+      return {
+        ok: !stderr && (run.code === 0 || run.code === undefined),
+        stdout: stdout.trimEnd(),
+        stderr: stderr.trimEnd()
+      };
+    } catch (err) {
+      clearTimeout(timer);
+      lastError = err;
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 600));
     }
-
-    const data = await res.json();
-    const run = data.run || {};
-    const compile = data.compile || {};
-    const stdout = run.stdout || '';
-    const stderr = (compile.stderr || '') + (run.stderr || '');
-
-    return {
-      ok: !stderr && (run.code === 0 || run.code === undefined),
-      stdout: stdout.trimEnd(),
-      stderr: stderr.trimEnd()
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      stdout: '',
-      stderr: `Execution error: ${err.message}`
-    };
   }
+
+  const timedOut = lastError?.name === 'AbortError';
+  return {
+    ok: false,
+    stdout: '',
+    stderr: timedOut
+      ? 'Execution timed out. The compiler may be warming up. Tap Retry.'
+      : `Execution error: ${lastError?.message || 'Unable to reach the compiler. Tap Retry.'}`
+  };
 }

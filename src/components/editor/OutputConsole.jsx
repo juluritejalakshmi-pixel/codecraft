@@ -2,7 +2,10 @@ export default function OutputConsole({ mode, previewDoc, stdout, stderr, runnin
   if (running) {
     return (
       <div style={{ padding: 14, background: '#080c14', color: 'var(--accent-cyan)', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.88rem', minHeight: 110 }}>
-        Running code...
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent-cyan)', animation: 'pulse 1s infinite' }} />
+          Compiling...
+        </span>
       </div>
     );
   }

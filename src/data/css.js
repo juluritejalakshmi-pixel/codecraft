@@ -232,5 +232,38 @@ export const cssLessons = [
       correctIndex: 1,
       explanation: "@media queries apply styles conditionally by screen size."
     }
+  },
+  {
+    id: 'css-project',
+    chapter: 'Chapter 5: Guided Mini-Project',
+    title: 'Mini-Project: Style a Profile Card',
+    xp: 120,
+    content: 'Use the box model, classes, Flexbox or Grid, hover states, and media queries to style a polished profile card.',
+    isMiniProject: true,
+    projectSteps: [
+      { title: 'Style the card box', detail: 'Add padding, border, radius, and a background.' },
+      { title: 'Style the text', detail: 'Set font size, weight, color, and alignment.' },
+      { title: 'Create a layout', detail: 'Use Flexbox or Grid for the card content.' },
+      { title: 'Add an interaction', detail: 'Use :hover and transition.' },
+      { title: 'Make it responsive', detail: 'Use a media query for narrow screens.' }
+    ],
+    exampleCode: '<style>\n.profile { max-width: 280px; padding: 18px; border-radius: 12px; background: #1e293b; color: white; }\n.profile:hover { transform: translateY(-4px); transition: 0.2s; }\n</style>\n<article class="profile"><h2>Sam</h2><p>Frontend Learner</p></article>',
+    exampleOutput: 'A styled responsive profile card',
+    lineByLine: [
+      { code: 'padding: 18px;', explanation: 'Adds inner breathing room.' },
+      { code: 'border-radius: 12px;', explanation: 'Rounds the card corners.' },
+      { code: '.profile:hover', explanation: 'Applies special styles while the card is hovered.' }
+    ],
+    starterCode: '<style>\n  .profile { padding: 16px; border-radius: 10px; }\n</style>\n<article class="profile">\n  <h2>Your Name</h2>\n  <p>Your role</p>\n</article>\n',
+    quiz: {
+      type: 'prediction',
+      drillType: 'prediction',
+      code: '.card { display: flex; gap: 10px; }',
+      question: 'How will the card children be arranged?',
+      acceptedAnswers: ['side by side', 'in a row'],
+      correctIndex: 0,
+      options: ['Side by side', 'One below another', 'Randomly', 'In a table'],
+      explanation: 'display: flex places the direct children in a row by default.'
+    }
   }
 ];

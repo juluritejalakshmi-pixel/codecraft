@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { Play, RotateCcw } from 'lucide-react';
 import MobileEditorBar from './MobileEditorBar';
@@ -21,6 +21,7 @@ export default function CodePlayground({
   const [stdout, setStdout] = useState('');
   const [stderr, setStderr] = useState('');
   const [previewDoc, setPreviewDoc] = useState('');
+  const [retryAvailable, setRetryAvailable] = useState(false);
 
   const handleMount = (editor) => {
     editorRef.current = editor;
@@ -45,6 +46,7 @@ export default function CodePlayground({
     setRunning(true);
     setStdout('');
     setStderr('');
+    setRetryAvailable(false);
 
     if (webMode) {
       const doc = buildWebPreviewDoc(languageSlug, code);
@@ -73,9 +75,18 @@ export default function CodePlayground({
     const result = await executeCodeRemote(languageSlug, code);
     setStdout(result.stdout);
     setStderr(result.stderr);
+    setRetryAvailable(!result.ok && (!!result.stderr));
     setRunning(false);
     if (onRunComplete) onRunComplete(result);
   };
+
+  useEffect(() => {
+    if (!webMode) return;
+    const timer = setTimeout(() => {
+      setPreviewDoc(buildWebPreviewDoc(languageSlug, code));
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [code, languageSlug, webMode]);
 
   return (
     <div style={{
@@ -109,8 +120,13 @@ export default function CodePlayground({
             disabled={running}
             className="btn btn-primary btn-sm"
           >
-            <Play size={14} /> {running ? 'Running...' : 'Run Code'}
+            <Play size={14} /> {running ? 'Compiling...' : 'Run Code'}
           </button>
+          {retryAvailable && (
+            <button type="button" onClick={handleRun} className="btn btn-secondary btn-sm">
+              Retry
+            </button>
+          )}
         </div>
       </div>
 

@@ -303,5 +303,39 @@ export const pythonLessons = [
       correctIndex: 1,
       explanation: 'Python handles runtime errors with try / except.'
     }
+  },
+  {
+    id: 'py-project',
+    chapter: 'Chapter 7: Guided Mini-Project',
+    title: 'Mini-Project: Build a CLI Calculator',
+    xp: 120,
+    content: 'Combine variables, conditions, and functions to build a small calculator that accepts two numbers and an operator.',
+    isMiniProject: true,
+    projectSteps: [
+      { title: 'Choose the values', detail: 'Store two numbers in variables.' },
+      { title: 'Choose an operator', detail: 'Use a string for +, -, *, or /.' },
+      { title: 'Calculate the result', detail: 'Create an if / elif block or a reusable function.' },
+      { title: 'Handle divide by zero', detail: 'Print a friendly message instead of crashing.' },
+      { title: 'Print the answer', detail: 'Show a clear result label.' }
+    ],
+    exampleCode: 'def calculate(a, b, op):\n    if op == "+": return a + b\n    if op == "-": return a - b\n    if op == "*": return a * b\n    if op == "/":\n        if b == 0: return "Cannot divide by zero"\n        return a / b\n\nprint(calculate(12, 3, "/"))',
+    exampleOutput: '4.0',
+    lineByLine: [
+      { code: 'def calculate(a, b, op):', explanation: 'Defines the reusable calculator function.' },
+      { code: 'if op == "+":', explanation: 'Checks whether the selected operation is addition.' },
+      { code: 'if b == 0:', explanation: 'Prevents division by zero.' },
+      { code: 'print(calculate(12, 3, "/"))', explanation: 'Calls the calculator and displays 4.0.' }
+    ],
+    starterCode: 'def calculate(a, b, op):\n    # Add your calculator logic here\n    pass\n\nprint(calculate(12, 3, "/"))\n',
+    quiz: {
+      type: 'prediction',
+      drillType: 'prediction',
+      code: 'print(8 + 2 * 3)',
+      question: 'What will this code print?',
+      acceptedAnswers: ['14'],
+      correctIndex: 0,
+      options: ['14', '30', '10', '16'],
+      explanation: 'Python performs multiplication before addition: 2 * 3 is 6, then 8 + 6 is 14.'
+    }
   }
 ];

@@ -314,5 +314,38 @@ export const jsLessons = [
       correctIndex: 1,
       explanation: "await can only be used inside async functions (or top-level modules)."
     }
+  },
+  {
+    id: 'js-project',
+    chapter: 'Chapter 6: Guided Mini-Project',
+    title: 'Mini-Project: Build an Interactive Task List',
+    xp: 120,
+    content: 'Combine arrays, arrow functions, objects, and DOM-style logic concepts to create a small task list application.',
+    isMiniProject: true,
+    projectSteps: [
+      { title: 'Create the tasks array', detail: 'Store task objects or strings.' },
+      { title: 'Add a task', detail: 'Push a new task into the array.' },
+      { title: 'Transform or filter tasks', detail: 'Use map or filter to update the view.' },
+      { title: 'Find a task', detail: 'Use find or another array method.' },
+      { title: 'Print the results', detail: 'Log or render the current task list.' }
+    ],
+    exampleCode: 'const tasks = [{ text: "Study JavaScript", done: false }];\ntasks.push({ text: "Build project", done: false });\ntasks.filter(task => !task.done).forEach(task => console.log(task.text));',
+    exampleOutput: 'Study JavaScript\nBuild project',
+    lineByLine: [
+      { code: 'const tasks = [{ text:', explanation: 'Creates an array of task objects.' },
+      { code: 'tasks.push(', explanation: 'Adds a new task to the array.' },
+      { code: 'tasks.filter(task => !task.done)', explanation: 'Keeps tasks that are not completed.' }
+    ],
+    starterCode: 'const tasks = [];\n// Add tasks and print them below\n',
+    quiz: {
+      type: 'bugfix',
+      drillType: 'fix-the-bug',
+      code: 'const add = (a, b) => { a + b }',
+      question: 'How should this arrow function return the sum?',
+      acceptedAnswers: ['const add = (a, b) => a + b;', 'const add = (a, b) => { return a + b; };'],
+      correctIndex: 0,
+      options: ['const add = (a, b) => a + b;', 'const add = (a, b) => { a + b }', 'const add = (a, b): a + b;', 'const add(a, b) => a + b'],
+      explanation: 'An expression-bodied arrow function implicitly returns a + b.'
+    }
   }
 ];

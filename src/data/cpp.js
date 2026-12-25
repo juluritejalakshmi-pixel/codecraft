@@ -854,5 +854,38 @@ export const cppLessons = [
       correctIndex: 1,
       explanation: 'Members marked public are accessible outside.'
     }
+  },
+  {
+    id: 'cpp-project',
+    chapter: 'Chapter 7: Guided Mini-Project',
+    title: 'Mini-Project: Build a CLI Calculator',
+    xp: 120,
+    content: 'Use C++ variables, classes or functions, loops, and conditionals to create a four-operation calculator.',
+    isMiniProject: true,
+    projectSteps: [
+      { title: 'Create input variables', detail: 'Store two numbers and an operator.' },
+      { title: 'Write a calculator function', detail: 'Accept values and return or print the answer.' },
+      { title: 'Select an operation', detail: 'Use switch or if statements.' },
+      { title: 'Reject division by zero', detail: 'Display a clear warning.' },
+      { title: 'Test all operations', detail: 'Verify +, -, *, and /.' }
+    ],
+    exampleCode: '#include <iostream>\nusing namespace std;\nint main() {\n    double a = 12, b = 3;\n    char op = \'/\';\n    if (op == \'/\' && b != 0) cout << a / b << endl;\n    return 0;\n}',
+    exampleOutput: '4',
+    lineByLine: [
+      { code: 'double a = 12, b = 3;', explanation: 'Stores decimal-capable calculator values.' },
+      { code: 'char op = \'/\';', explanation: 'Stores the operation as a character.' },
+      { code: 'cout << a / b << endl;', explanation: 'Prints the division result.' }
+    ],
+    starterCode: '#include <iostream>\nusing namespace std;\nint main() {\n    // Build your calculator here\n    return 0;\n}\n',
+    quiz: {
+      type: 'bugfix',
+      drillType: 'fix-the-bug',
+      code: 'cout << "Hello" << endl',
+      question: 'Which character is missing at the end?',
+      acceptedAnswers: ['cout << "Hello" << endl;'],
+      correctIndex: 0,
+      options: ['cout << "Hello" << endl', 'cout << "Hello" << endl;', 'print("Hello");', 'cout("Hello");'],
+      explanation: 'C++ statements normally end with a semicolon.'
+    }
   }
 ];
